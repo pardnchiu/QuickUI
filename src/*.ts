@@ -5,7 +5,6 @@ const $Array = Array;
 const $Object = Object;
 const $Boolean = Boolean;
 const $JSON = JSON;
-const $URL = URL;
 const $Date = Date;
 const $Math = Math;
 const $RegExp = RegExp;
@@ -18,17 +17,14 @@ const $setTimeout = setTimeout;
 const $IntersectionObserver = IntersectionObserver;
 
 const regexText = /\{\{\s*(((CALC|LENGTH|UPPER|LOWER|DATE)\(\s*[\w\.\s\+\-\*\/\,\s\/\\:]+\s*\))|[\w\.]+)\s*\}\}/i;
-// const regexText_ALL = new RegExp(regexText, "gi");
-// const REGEX_FUNC = /(CALC|LENGTH|UPPER|LOWER)\(([\w\.]+)\s*([\+\-\*\/\%]+)\s*([\d\.]+)\)/;
-// const REGEX_DATE = /DATE\(([\w\.]+)\s*,\s*([^\n]+)\)/;
-// const REGEX_FOR_VAL0 = /^\(?\s*([\w]+)(\s*\,|\s+)?/i;           // [VAL0] in val1 / ([VAL0], val1) in val2
-// const REGEX_FOR_VAL1 = /\,\s*([\w]+)\s*\)/i;                    // (val0, [VAL1]) in val2
+const regexForVal0 = /^\(?\s*(\w+)/;
+const regexForVal1 = /\,\s*(\w+)/;
 const regexForVal2 = /\s+([\w\.]+)\s*$/i; // (val0, val1) in [VAL2]
 const regexCompare = /\s*[\!\>\<\=]+\=*\s*/; // A [==] B / A [>=] B / A [>] B
 const regexCalc = /([\w\.]+)\s*([\+\-\*\/\%])\s*([\d\.]+)/; // A [+] B / A [-] B / A [*] B
 const regex_css_class = /\.([\w_-]+)?/gi;
 const regex_css_id = /\#([\w_-]+)?/i;
-const regex_css_tag = /^\w+(?=[\#\.]*)/i;
+const regex_css_tag = /^[\w-]+/i;
 
 const tagPath = ":path";
 const tagFor = ":for";
@@ -38,54 +34,36 @@ const tagElif = ":elif";
 const tagElse = ":else";
 const tagModel = ":model";
 const tagHtml = ":html";
+const tagKey = ":key";
 
 const _add = "add";
-const _addEventListener = "addEventListener";
 const _animation = "animation";
-const _anonymous = "anonymous";
-const _appendChild = "appendChild";
 const _attributes = "attributes";
-const _body = "body";
 const _charAt = "charAt";
 const _childNodes = "childNodes";
 const _children = "children";
 const _class = "class";
 const _classList = "classList";
-const _cloneNode = "cloneNode";
-const _contains = "contains";
 const _createDocumentFragment = "createDocumentFragment";
 const _createElement = "createElement";
 const _createTextNode = "createTextNode";
-const _crossOrigin = "crossOrigin";
 const _data = "data";
-const _dismiss = "dismiss";
-const _display = "display";
 const _effect = "effect";
 const _ELEMENT_NODE = "ELEMENT_NODE";
-const _error = "error";
-const _event = "event";
-const _filter = "filter";
 const _floor = "floor";
 const _forEach = "forEach";
 const _from = "from";
 const _get = "get";
 const _getAttribute = "getAttribute";
-const _getElementById = "getElementById";
 const _has = "has";
 const _head = "head";
-const _headers = "headers";
 const _hide = "hide";
-const _href = "href";
 const _html = "html";
 const _id = "id";
-const _Image = "Image";
-const _includes = "includes";
-const _index = "index";
 const _indexOf = "indexOf";
 const _innerHTML = "innerHTML";
 const _isArray = "isArray";
 const _join = "join";
-const _key = "key";
 const _keys = "keys";
 const _lazyload = "lazyload";
 const _length = "length";
@@ -93,29 +71,19 @@ const _toLowerCase = "toLowerCase";
 const _map = "map";
 const _mask = "mask";
 const _match = "match";
-const _minHeight = "minHeight";
 const _next = "next";
 const _nodeType = "nodeType";
 const _now = "now";
 const _observe = "observe";
-const _option = "option";
 const _parentElement = "parentElement";
-const _parentNode = "parentNode";
 const _parse = "parse";
-const _Position = "Position";
-const _previousElementSibling = "previousElementSibling";
 const _props = "props";
 const _push = "push";
 const _querySelectorAll = "querySelectorAll";
 const _random = "random";
-const _remove = "remove";
 const _removeAttribute = "removeAttribute";
-const _removeChild = "removeChild";
-const _render = "render";
 const _replace = "replace";
-const _replaceChildren = "replaceChildren";
 const _script = "script";
-const _scrollHeight = "scrollHeight";
 const _setAttribute = "setAttribute";
 const _set = "set";
 const _shift = "shift";
@@ -126,9 +94,7 @@ const _split = "split";
 const _src = "src";
 const _startsWith = "startsWith";
 const _stringify = "stringify";
-const _string = "string";
 const _style = "style";
-const _svg = "svg";
 const _tag = "tag";
 const _tagName = "tagName";
 const _temp = "temp";
@@ -138,11 +104,9 @@ const _textContent = "textContent";
 const _toString = "toString";
 const _toUpperCase = "toUpperCase";
 const _trim = "trim";
-const _type = "type";
 const _unobserve = "unobserve";
 const _value = "value";
-const _vdom = "vdom";
-const copyright = `QuickUI\nGitHub: https://github.com/pardnchiu/QuickUI\nCreator: Pardn Chiu\nLicense: Proprietary`;
+const copyright = `QuickUI\nGitHub: https://github.com/pardnchiu/QuickUI\nCreator: Pardn Chiu\nLicense: MIT`;
 const copyright_style = `line-height: 1.75rem; font-size: 0.875rem;`;
 
 const prop_if_else = {
@@ -207,43 +171,33 @@ const prop_css: Record<string, string> = {
   ":backgroundColor": "backgroundColor",
 };
 
-const lifecycleAction: any = {
-  beforeRender: "beforeRender",
-  beforeUpdate: "beforeUpdate",
-  beforeDestroy: "beforeDestroy",
-  rendered: "rendered",
-  updated: "updated",
-  destroyed: "destroyed",
-  // ! 1.*.* 移除
-  before_render: "before_render",
-  before_update: "before_update",
-  before_destroy: "before_destroy",
-};
-
-const patchAction: any = {
-  create: "CREATE",
-  append: "APPEND",
-  replace: "REPLACE",
-  text: "TEXT",
-  prop: "PROP",
-  remove: "REMOVE",
-};
-
 const error = {
   notExist: {
-    domId: "ID: 未提供。",
-    dom: "元素: 不存在。",
-    vdomModel: "虛擬 DOM: 未初始化。",
-    vdomTemp: "虛擬 DOM: 未創建。",
+    domId: "[Invalid] id: not provided",
+    dom: "[Not found] element: does not exist",
+    forKey: (expr: string) => `[Not found] :key: "${expr}" not found in item, using it as plain text`,
+  },
+  invalid: {
+    pathWithDirective: "[Invalid] :path: cannot be on the same element as :for / :if / :else-if / :elif / :else, move it to a child element",
+    i18nNestedAttr: (value: string) => `[Invalid] i18n: "${value}" nested keys are not supported in attributes, showing raw value`,
+    modelNested: (value: string) => `[Invalid] :model: "${value}" nested paths are not supported, only top-level keys`,
+  },
+  unavailable: {
+    pathFetch: (url: string) => `[Unavailable] :path: "${url}" failed to connect`,
+  },
+  upstream: {
+    pathFetch: (url: string, status: number) => `[Upstream] :path: "${url}" responded HTTP ${status}`,
+  },
+  conflict: {
+    notReady: (method: string) => `[Conflict] QUI: not initialized yet, cannot call ${method}()`,
+  },
+  internal: {
+    renderBlock: (kind: string) => `[Internal] QUI: failed to render ${kind} block`,
   },
 };
 
-function dom_tag(name: string) {
-  return `*[dom-tag='${name}']`;
-}
-
 // ! 1.*.* 移除 animation =
-$document[_head][_appendChild](
+$document[_head].appendChild(
   createElement(
     "style",
     `
@@ -381,5 +335,5 @@ data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMC
 const gifEmpty = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20px' height='20px'/%3E";
 
 document.addEventListener("DOMContentLoaded", (_) => {
-  printLog("log", "%c" + copyright, copyright_style);
+  console.log("%c" + copyright, copyright_style);
 });

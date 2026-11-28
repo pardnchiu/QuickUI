@@ -1,11 +1,7 @@
 function createElement(tag = "", val0?: any, val1?: any) {
   const css_tag = ((tag[_match](regex_css_tag) || [])[0] || "")[_trim]();
   const css_id = ((tag[_match](regex_css_id) || [])[1] || "")[_trim]();
-  const css_class = (regex_css_class[_test](tag) ? tag[_match](regex_css_class) || [] : [])[_map]((e: string) =>
-    e[_replace](/^\./, ""),
-  );
-  // const init = ($document as any)[_init];
-  // const Creator = ($document as any)[_Creator];
+  const css_class = (regex_css_class[_test](tag) ? tag[_match](regex_css_class) || [] : [])[_map]((e: string) => e[_replace](/^\./, ""));
 
   if (css_tag[_length] < 1) {
     return;
@@ -20,10 +16,6 @@ function createElement(tag = "", val0?: any, val1?: any) {
   } else {
     dom = $document[_createElement](css_tag);
   }
-
-  // if (!init || init != location[_href] || !Creator || Creator != _Pardn_Chiu) {
-  //     return dom;
-  // };
 
   if (css_id[_length]) {
     (dom as HTMLElement)[_id] = css_id;
@@ -83,7 +75,7 @@ function createElement(tag = "", val0?: any, val1?: any) {
       if (is_img || is_source) {
         (dom as HTMLImageElement)[_src] = value;
       } else if (isTemp) {
-        dom[_appendChild]($document[_createTextNode](children_value));
+        dom.appendChild($document[_createTextNode](children_value));
       } else {
         (dom as HTMLElement)[_innerHTML] = value;
       }
@@ -91,12 +83,12 @@ function createElement(tag = "", val0?: any, val1?: any) {
       for (let e of children_value) {
         const is_string = typeof e === "string";
         const is_number = typeof e === "number";
-        const is_element = e instanceof Element;
+        const is_element = e instanceof Node;
 
         if (is_string || is_number) {
-          dom[_appendChild]($document[_createTextNode]($String(e)));
+          dom.appendChild($document[_createTextNode]($String(e)));
         } else if (is_element) {
-          dom[_appendChild](e);
+          dom.appendChild(e);
         }
       }
     }

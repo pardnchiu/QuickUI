@@ -22,12 +22,12 @@ class Lifecycle {
 
   // 構造函數，初始化生命週期回調
   constructor(body: Record<string, void | null> = {}) {
-    this.#beforeRenderCallback = body[lifecycleAction.before_render] || void 0;
-    this.#renderedCallback = body[lifecycleAction.rendered] || void 0;
-    this.#beforeUpdateCallback = body[lifecycleAction.before_update] || void 0;
-    this.#updatedCallback = body[lifecycleAction.updated] || void 0;
-    this.#beforeDestroyCallback = body[lifecycleAction.before_destroy] || void 0;
-    this.#destroyedCallback = body[lifecycleAction.destroyed] || void 0;
+    this.#beforeRenderCallback = body.before_render || void 0;
+    this.#renderedCallback = body.rendered || void 0;
+    this.#beforeUpdateCallback = body.before_update || void 0;
+    this.#updatedCallback = body.updated || void 0;
+    this.#beforeDestroyCallback = body.before_destroy || void 0;
+    this.#destroyedCallback = body.destroyed || void 0;
   }
 
   // 執行前置動作
@@ -58,7 +58,7 @@ class Lifecycle {
     // 計算渲染時間
     this.#renderSec = $Date[_now]() - this.#startAt;
 
-    // printLog("log", "渲染耗時:", this.#renderSec / 1000);
+    // console.log("render time:", this.#renderSec / 1000);
 
     // 執行渲染後的回調（如果存在）
     if (this.#renderedCallback == null) {
@@ -73,7 +73,6 @@ class Lifecycle {
     // 清除之前的更新計時器
     clearTimeout(this.#updateTimer);
 
-    // 設置新的更新計時器，延遲300毫秒執行
     this.#updateTimer = $setTimeout(async () => {
       // 記錄開始時間
       this.#startAt = $Date.now();
@@ -89,7 +88,7 @@ class Lifecycle {
       // 計算更新時間
       this.#renderSec = $Date[_now]() - this.#startAt;
 
-      // printLog("log", "更新耗時:", this.#renderSec / 1000);
+      // console.log("update time:", this.#renderSec / 1000);
 
       // 執行更新後的回調（如果存在）
       if (this.#updatedCallback == null) {
@@ -97,7 +96,7 @@ class Lifecycle {
       }
 
       this.#afterAction(this.#updatedCallback, this.#renderSec / 1000);
-    }, 300);
+    }, 0);
   }
 
   // 銷毀方法
@@ -116,7 +115,7 @@ class Lifecycle {
     // 計算銷毀時間
     this.#renderSec = $Date[_now]() - this.#startAt;
 
-    // printLog("log", "銷毀耗時:", this.#renderSec / 1000);
+    // console.log("destroy time:", this.#renderSec / 1000);
 
     // 執行銷毀後的回調（如果存在）
     if (this.#destroyedCallback == null) {

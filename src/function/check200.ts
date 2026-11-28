@@ -1,9 +1,7 @@
 async function check200(path: string, isImg: Boolean = false) {
-  // let response: any;
-
   // 先檢查是否可訪問
   try {
-    const check = await fetch(path, {
+    await fetch(path, {
       method: "HEAD",
       mode: "cors", // 明確指定 CORS mode
     });

@@ -4,10 +4,23 @@ interface Window {
   $: any;
 }
 
-type Patch =
-  | { type: "CREATE"; vdom: vDOM | string; index: number[] }
-  | { type: "APPEND"; vdom: vDOM | string; index: number[] }
-  | { type: "REPLACE"; vdom: vDOM; index: number[] }
-  | { type: "TEXT"; vdom: vDOM; value: string; index: number[] }
-  | { type: "PROP"; vdom: vDOM; key: string; value: string | null | undefined; index: number[] }
-  | { type: "REMOVE"; index: number[] };
+type QUIForItem = { key: string; snap: string; nodes: Node[] };
+
+type QUIBindingBlock =
+  | {
+      kind: "for";
+      start: Comment;
+      end: Comment;
+      template: Element;
+      val0: string;
+      val1: string | undefined;
+      val2: string;
+      keyExpr: string;
+      source: string;
+      itemBaseKeys: Set<string>;
+      items: QUIForItem[];
+      version: number;
+    }
+  | { kind: "if"; start: Comment; end: Comment; templates: Element[]; baseKeys: Set<string>; nodes: Node[]; version: number }
+  | { kind: "text"; node: Text; template: string; baseKeys: Set<string>; value: string | null }
+  | { kind: "attr"; element: Element; props: Record<string, string>; baseKeys: Set<string>; values: Record<string, string> };

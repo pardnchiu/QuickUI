@@ -24,7 +24,7 @@ class vDOM {
 
       // * 沒有重複，將 `<script>` 元素移動到 `<head>`
       if (!is_exist) {
-        $document[_head][_appendChild](element);
+        $document[_head].appendChild(element);
       }
 
       this[_tag] = _script;
@@ -52,10 +52,6 @@ class vDOM {
     this.#updateChildrenBasedOnIf(this);
 
     this.#updateVDOM(this);
-  }
-
-  getPatches(vdomOld: vDOM) {
-    return this.#diff(vdomOld, this);
   }
 
   // * 依據 `:for` 屬性動態生成子節點
@@ -351,21 +347,31 @@ class vDOM {
         continue;
       }
 
-      const valPath = child[_props][tagPath];
+      const valPath = child[_props][tagPath] || "";
       // * 如果 `data` 不存在
       // * └── 直接取值
-      const val = this.#getDataValue(valPath, vdom[_data]) || valPath;
+      const val = $String(this.#getDataValue(valPath, vdom[_data]) ?? valPath)[_trim]();
 
       delete child[_props][tagPath];
 
-      await fetch(val).then(async (r) => {
-        const text = await r.text();
-        const dom = (createElement("div", text) as Element).cloneNode(true);
-        const vdomNew = new vDOM(dom as Element);
+      if (val[_length] < 1) {
+        index++;
+        continue;
+      }
 
-        vdom[_children][_splice](index, 1, ...vdomNew[_children]);
-        index += vdomNew[_children][_length] - 2;
-      });
+      const response = await fetch(val).catch(() => null);
+      if (response?.ok !== true) {
+        console.error(response == null ? error.unavailable.pathFetch(val) : error.upstream.pathFetch(val, response.status));
+        vdom[_children][_splice](index, 1);
+        continue;
+      }
+
+      const text = await response.text();
+      const dom = (createElement("div", text) as Element).cloneNode(true);
+      const vdomNew = new vDOM(dom as Element);
+
+      vdom[_children][_splice](index, 1, ...vdomNew[_children]);
+      index += vdomNew[_children][_length] - 2;
 
       index++;
     }
@@ -463,9 +469,6 @@ class vDOM {
         if (child[_data] == null) {
           child[_data] = vdom[_data];
         }
-        // if ($Object[_keys](child[_props] || {})[_length]) {
-        //     this.#setIf(vdom, index);
-        // };
       }
 
       index++;
@@ -595,152 +598,5 @@ class vDOM {
     }
 
     return targetVal;
-  }
-
-  // TODO 需重寫差異判斷，減少 DOM 操作
-  // * 比較新舊差異
-  #diff(vdomOld: vDOM | null, vdomNew: vDOM | null, path: number[] = []): Patch[] {
-    // * 舊元素不存在 / 新元素存在
-    // * └── 新增元素
-    if (vdomOld == null && vdomNew) {
-      return [{ [_type]: patchAction.create, [_index]: path, [_vdom]: vdomNew }];
-    }
-    // * 舊元素存在 / 新元素不存在
-    // * └── 移除元素
-    else if (vdomOld && !vdomNew) {
-      return [{ [_type]: patchAction.remove, [_index]: path }];
-    }
-    // * 舊元素/ 新元素皆不存在
-    // * └── 不動作
-    else if (!vdomOld && !vdomNew) {
-      return [];
-    }
-    // * 舊元素/ 新元素皆存在，但 HTML 標籤不一致
-    // * └── 取代元素
-    else if (vdomOld!.tag !== vdomNew!.tag) {
-      return [{ [_type]: patchAction[_replace], [_index]: path, [_vdom]: vdomNew! }];
-    }
-
-    const patches: Patch[] = [];
-    // * 比較屬性差異
-    patches[_push](...this.#diffProps(vdomOld, vdomNew, path));
-    // * 比較子元素差異
-    patches[_push](...this.#diffChildren(vdomOld, vdomNew, path));
-
-    return patches;
-  }
-
-  // * 比較屬性差異
-  #diffProps(vdomOld: vDOM | null, vdomNew: vDOM | null, path: number[] = []): Patch[] {
-    if (vdomOld == null || typeof vdomOld == "string" || vdomNew == null || typeof vdomNew == "string") {
-      return [];
-    }
-
-    const ary: Patch[] = [];
-    const oldProps = vdomOld[_props] || {};
-    const oldPropsLength = $Object[_keys](oldProps)[_length];
-    const newProps = vdomNew[_props] || {};
-    const newPropsLength = $Object[_keys](newProps)[_length];
-
-    // * 更改屬性
-    if (newPropsLength > 0) {
-      for (let key in newProps) {
-        const value = newProps[key];
-
-        ary[_push]({
-          [_type]: patchAction.prop,
-          [_vdom]: vdomNew,
-          key,
-          value,
-          [_index]: path,
-        });
-      }
-    }
-
-    // * 刪除屬性
-    if (oldPropsLength > 0) {
-      // * 新屬性不存在，移除全部屬性
-      if (newPropsLength < 1) {
-        for (let key in oldProps) {
-          ary[_push]({
-            [_type]: patchAction.prop,
-            [_vdom]: vdomNew,
-            key,
-            [_value]: null,
-            [_index]: path,
-          });
-        }
-      }
-
-      for (let key in newProps) {
-        // * 新屬性存在，且不包含 key
-        if (newPropsLength > 0 && !(key in newProps)) {
-          ary[_push]({
-            [_type]: patchAction.prop,
-            [_vdom]: vdomNew,
-            key,
-            [_value]: null,
-            [_index]: path,
-          });
-        }
-      }
-    }
-
-    return ary;
-  }
-
-  // * 比較子節點差異
-  #diffChildren(vdomOld: vDOM | null, vdomNew: vDOM | null, path: number[] = []): Patch[] {
-    if (vdomOld == null || typeof vdomOld == "string" || vdomNew == null || typeof vdomNew == "string") {
-      return [];
-    }
-
-    const patches: Patch[] = [];
-    const oldChildren = $Array[_isArray](vdomOld[_children]) ? vdomOld[_children] : [];
-    const newChildren = $Array[_isArray](vdomNew[_children]) ? vdomNew[_children] : [];
-    const maxLength = $Math.max(oldChildren[_length], newChildren[_length]);
-
-    for (let i = 0; i < maxLength; i++) {
-      const oldChild = oldChildren[i];
-      const newChild = newChildren[i];
-      const currentPath = path.concat(i);
-
-      // * 新舊子節點皆為 `string`
-      if (typeof oldChild === "string" && typeof newChild === "string") {
-        // * 新舊子節點相同
-        // * └── 略過
-        if (oldChild === newChild) {
-          continue;
-        }
-
-        // * 新舊子節點不相同
-        // * └── 覆蓋
-        patches[_push]({
-          [_type]: patchAction.text,
-          [_vdom]: vdomNew,
-          [_value]: newChild,
-          [_index]: currentPath,
-        });
-      }
-      // * 舊子節點不存在
-      else if (oldChild == null) {
-        // * 添加子節點
-        patches[_push]({
-          [_type]: patchAction.append,
-          [_vdom]: newChild,
-          [_index]: currentPath,
-        });
-      }
-      // * 新子節點不存在
-      else if (newChild == null) {
-        // * 刪除子節點
-        patches[_push]({ [_type]: patchAction.remove, index: currentPath });
-      } else {
-        // * 處理子節點差異
-        patches[_push](...this.#diff(oldChild as vDOM, newChild as vDOM, currentPath));
-      }
-    }
-
-    return patches;
   }
 }

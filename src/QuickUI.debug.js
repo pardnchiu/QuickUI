@@ -6,7 +6,6 @@ const $Array = Array;
 const $Object = Object;
 const $Boolean = Boolean;
 const $JSON = JSON;
-const $URL = URL;
 const $Date = Date;
 const $Math = Math;
 const $RegExp = RegExp;
@@ -18,17 +17,14 @@ const $structuredClone = structuredClone;
 const $setTimeout = setTimeout;
 const $IntersectionObserver = IntersectionObserver;
 const regexText = /\{\{\s*(((CALC|LENGTH|UPPER|LOWER|DATE)\(\s*[\w\.\s\+\-\*\/\,\s\/\\:]+\s*\))|[\w\.]+)\s*\}\}/i;
-// const regexText_ALL = new RegExp(regexText, "gi");
-// const REGEX_FUNC = /(CALC|LENGTH|UPPER|LOWER)\(([\w\.]+)\s*([\+\-\*\/\%]+)\s*([\d\.]+)\)/;
-// const REGEX_DATE = /DATE\(([\w\.]+)\s*,\s*([^\n]+)\)/;
-// const REGEX_FOR_VAL0 = /^\(?\s*([\w]+)(\s*\,|\s+)?/i;           // [VAL0] in val1 / ([VAL0], val1) in val2
-// const REGEX_FOR_VAL1 = /\,\s*([\w]+)\s*\)/i;                    // (val0, [VAL1]) in val2
+const regexForVal0 = /^\(?\s*(\w+)/;
+const regexForVal1 = /\,\s*(\w+)/;
 const regexForVal2 = /\s+([\w\.]+)\s*$/i; // (val0, val1) in [VAL2]
 const regexCompare = /\s*[\!\>\<\=]+\=*\s*/; // A [==] B / A [>=] B / A [>] B
 const regexCalc = /([\w\.]+)\s*([\+\-\*\/\%])\s*([\d\.]+)/; // A [+] B / A [-] B / A [*] B
 const regex_css_class = /\.([\w_-]+)?/gi;
 const regex_css_id = /\#([\w_-]+)?/i;
-const regex_css_tag = /^\w+(?=[\#\.]*)/i;
+const regex_css_tag = /^[\w-]+/i;
 const tagPath = ":path";
 const tagFor = ":for";
 const tagIf = ":if";
@@ -37,53 +33,35 @@ const tagElif = ":elif";
 const tagElse = ":else";
 const tagModel = ":model";
 const tagHtml = ":html";
+const tagKey = ":key";
 const _add = "add";
-const _addEventListener = "addEventListener";
 const _animation = "animation";
-const _anonymous = "anonymous";
-const _appendChild = "appendChild";
 const _attributes = "attributes";
-const _body = "body";
 const _charAt = "charAt";
 const _childNodes = "childNodes";
 const _children = "children";
 const _class = "class";
 const _classList = "classList";
-const _cloneNode = "cloneNode";
-const _contains = "contains";
 const _createDocumentFragment = "createDocumentFragment";
 const _createElement = "createElement";
 const _createTextNode = "createTextNode";
-const _crossOrigin = "crossOrigin";
 const _data = "data";
-const _dismiss = "dismiss";
-const _display = "display";
 const _effect = "effect";
 const _ELEMENT_NODE = "ELEMENT_NODE";
-const _error = "error";
-const _event = "event";
-const _filter = "filter";
 const _floor = "floor";
 const _forEach = "forEach";
 const _from = "from";
 const _get = "get";
 const _getAttribute = "getAttribute";
-const _getElementById = "getElementById";
 const _has = "has";
 const _head = "head";
-const _headers = "headers";
 const _hide = "hide";
-const _href = "href";
 const _html = "html";
 const _id = "id";
-const _Image = "Image";
-const _includes = "includes";
-const _index = "index";
 const _indexOf = "indexOf";
 const _innerHTML = "innerHTML";
 const _isArray = "isArray";
 const _join = "join";
-const _key = "key";
 const _keys = "keys";
 const _lazyload = "lazyload";
 const _length = "length";
@@ -91,29 +69,19 @@ const _toLowerCase = "toLowerCase";
 const _map = "map";
 const _mask = "mask";
 const _match = "match";
-const _minHeight = "minHeight";
 const _next = "next";
 const _nodeType = "nodeType";
 const _now = "now";
 const _observe = "observe";
-const _option = "option";
 const _parentElement = "parentElement";
-const _parentNode = "parentNode";
 const _parse = "parse";
-const _Position = "Position";
-const _previousElementSibling = "previousElementSibling";
 const _props = "props";
 const _push = "push";
 const _querySelectorAll = "querySelectorAll";
 const _random = "random";
-const _remove = "remove";
 const _removeAttribute = "removeAttribute";
-const _removeChild = "removeChild";
-const _render = "render";
 const _replace = "replace";
-const _replaceChildren = "replaceChildren";
 const _script = "script";
-const _scrollHeight = "scrollHeight";
 const _setAttribute = "setAttribute";
 const _set = "set";
 const _shift = "shift";
@@ -124,9 +92,7 @@ const _split = "split";
 const _src = "src";
 const _startsWith = "startsWith";
 const _stringify = "stringify";
-const _string = "string";
 const _style = "style";
-const _svg = "svg";
 const _tag = "tag";
 const _tagName = "tagName";
 const _temp = "temp";
@@ -136,11 +102,9 @@ const _textContent = "textContent";
 const _toString = "toString";
 const _toUpperCase = "toUpperCase";
 const _trim = "trim";
-const _type = "type";
 const _unobserve = "unobserve";
 const _value = "value";
-const _vdom = "vdom";
-const copyright = `QuickUI\nGitHub: https://github.com/pardnchiu/QuickUI\nCreator: Pardn Chiu\nLicense: Proprietary`;
+const copyright = `QuickUI\nGitHub: https://github.com/pardnchiu/QuickUI\nCreator: Pardn Chiu\nLicense: MIT`;
 const copyright_style = `line-height: 1.75rem; font-size: 0.875rem;`;
 const prop_if_else = {
     [tagIf]: null,
@@ -201,39 +165,32 @@ const prop_css = {
     ":backgroundSize": "backgroundSize",
     ":backgroundColor": "backgroundColor",
 };
-const lifecycleAction = {
-    beforeRender: "beforeRender",
-    beforeUpdate: "beforeUpdate",
-    beforeDestroy: "beforeDestroy",
-    rendered: "rendered",
-    updated: "updated",
-    destroyed: "destroyed",
-    // ! 1.*.* 移除
-    before_render: "before_render",
-    before_update: "before_update",
-    before_destroy: "before_destroy",
-};
-const patchAction = {
-    create: "CREATE",
-    append: "APPEND",
-    replace: "REPLACE",
-    text: "TEXT",
-    prop: "PROP",
-    remove: "REMOVE",
-};
 const error = {
     notExist: {
-        domId: "ID: 未提供。",
-        dom: "元素: 不存在。",
-        vdomModel: "虛擬 DOM: 未初始化。",
-        vdomTemp: "虛擬 DOM: 未創建。",
+        domId: "[Invalid] id: not provided",
+        dom: "[Not found] element: does not exist",
+        forKey: (expr) => `[Not found] :key: "${expr}" not found in item, using it as plain text`,
+    },
+    invalid: {
+        pathWithDirective: "[Invalid] :path: cannot be on the same element as :for / :if / :else-if / :elif / :else, move it to a child element",
+        i18nNestedAttr: (value) => `[Invalid] i18n: "${value}" nested keys are not supported in attributes, showing raw value`,
+        modelNested: (value) => `[Invalid] :model: "${value}" nested paths are not supported, only top-level keys`,
+    },
+    unavailable: {
+        pathFetch: (url) => `[Unavailable] :path: "${url}" failed to connect`,
+    },
+    upstream: {
+        pathFetch: (url, status) => `[Upstream] :path: "${url}" responded HTTP ${status}`,
+    },
+    conflict: {
+        notReady: (method) => `[Conflict] QUI: not initialized yet, cannot call ${method}()`,
+    },
+    internal: {
+        renderBlock: (kind) => `[Internal] QUI: failed to render ${kind} block`,
     },
 };
-function dom_tag(name) {
-    return `*[dom-tag='${name}']`;
-}
 // ! 1.*.* 移除 animation =
-$document[_head][_appendChild](createElement("style", `
+$document[_head].appendChild(createElement("style", `
 *[\\:effect="fade-in"],
 *[effect="fade-in"] {
     opacity: 0;
@@ -364,7 +321,7 @@ data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMC
 `;
 const gifEmpty = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20px' height='20px'/%3E";
 document.addEventListener("DOMContentLoaded", (_) => {
-    printLog("log", "%c" + copyright, copyright_style);
+    console.log("%c" + copyright, copyright_style);
 });
 function calc(value0, operator, value1) {
     value0 = $Number(value0);
@@ -392,10 +349,9 @@ function calc(value0, operator, value1) {
     }
 }
 async function check200(path, isImg = false) {
-    // let response: any;
     // 先檢查是否可訪問
     try {
-        const check = await fetch(path, {
+        await fetch(path, {
             method: "HEAD",
             mode: "cors", // 明確指定 CORS mode
         });
@@ -450,8 +406,6 @@ function createElement(tag = "", val0, val1) {
     const css_tag = ((tag[_match](regex_css_tag) || [])[0] || "")[_trim]();
     const css_id = ((tag[_match](regex_css_id) || [])[1] || "")[_trim]();
     const css_class = (regex_css_class[_test](tag) ? tag[_match](regex_css_class) || [] : [])[_map]((e) => e[_replace](/^\./, ""));
-    // const init = ($document as any)[_init];
-    // const Creator = ($document as any)[_Creator];
     if (css_tag[_length] < 1) {
         return;
     }
@@ -464,9 +418,6 @@ function createElement(tag = "", val0, val1) {
     else {
         dom = $document[_createElement](css_tag);
     }
-    // if (!init || init != location[_href] || !Creator || Creator != _Pardn_Chiu) {
-    //     return dom;
-    // };
     if (css_id[_length]) {
         dom[_id] = css_id;
     }
@@ -521,7 +472,7 @@ function createElement(tag = "", val0, val1) {
                 dom[_src] = value;
             }
             else if (isTemp) {
-                dom[_appendChild]($document[_createTextNode](children_value));
+                dom.appendChild($document[_createTextNode](children_value));
             }
             else {
                 dom[_innerHTML] = value;
@@ -531,12 +482,12 @@ function createElement(tag = "", val0, val1) {
             for (let e of children_value) {
                 const is_string = typeof e === "string";
                 const is_number = typeof e === "number";
-                const is_element = e instanceof Element;
+                const is_element = e instanceof Node;
                 if (is_string || is_number) {
-                    dom[_appendChild]($document[_createTextNode]($String(e)));
+                    dom.appendChild($document[_createTextNode]($String(e)));
                 }
                 else if (is_element) {
-                    dom[_appendChild](e);
+                    dom.appendChild(e);
                 }
             }
         }
@@ -637,17 +588,6 @@ function getElementAttributes(dom) {
         return acc;
     }, {});
 }
-function getElementIndex(dom) {
-    if (dom == null || dom[_parentElement] == null) {
-        return;
-    }
-    let index = 0;
-    let node = dom;
-    while ((node = node[_previousElementSibling]) != null) {
-        index++;
-    }
-    return index;
-}
 let unique_id_map = new Map();
 function getUniqueID(length) {
     const char = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
@@ -662,10 +602,6 @@ function getUniqueID(length) {
 // * 渲染成 HTML
 function htmlParser(input) {
     const origin = input[_trim]();
-    // [_replace](/\s*([\(\)\{\}\[\]\:,])\s*/g, "$1")
-    // .replace(/([A-Za-z0-9])\s*(\")/g, "$1$2")
-    // .replace(/(\")\s*([A-Za-z0-9])/g, "$1$2")
-    // .replace(/(\")\s*(\")/g, "$1$2");
     const result = parseToObject(origin);
     const element = parseToHTML(result);
     return element;
@@ -728,8 +664,8 @@ function parseToHTML(result) {
             continue;
         }
         if (typeof e !== "string") {
-            dom[_appendChild](parseToHTML(e[_children]));
-            temp[_appendChild](dom);
+            dom.appendChild(parseToHTML(e[_children]));
+            temp.appendChild(dom);
         }
         else {
             let elm = $document[_createElement]("section");
@@ -738,10 +674,10 @@ function parseToHTML(result) {
                 if (a.nodeType === Node.TEXT_NODE) {
                     const textContent = String(a.nodeValue).trim();
                     const dom = $document[_createTextNode](textContent);
-                    temp[_appendChild](dom);
+                    temp.appendChild(dom);
                 }
                 else {
-                    temp[_appendChild](a);
+                    temp.appendChild(a);
                 }
             }
         }
@@ -898,44 +834,11 @@ function parseAttributes(input, startIndex) {
         [_value]: record,
         [_next]: i,
     };
-    // if (!/\s*\(/[_test](input[i])) {
-    //     return {};
-    // };
-    // while (/[\s\()]/[_test](input[i])) {
-    //     i++;
-    // };
-    // while (!/\)/[_test](input[i])) {
-    //     if (/\s/[_test](input[i])) {
-    //         i++;
-    //         continue;
-    //     };
-    //     if (/[A-Za-z0-9\-\_]/[_test](input[i])) {
-    //         key += input[i];
-    //     }
-    //     else if (input[i] === "\"") {
-    //         // i++;
-    //         const valueResult = parseQuotedString(input, i);
-    //         record[key] = valueResult.value;
-    //         // while (/[\s]/[_test](input[i])) {
-    //         //     i++;
-    //         // };
-    //         // const valueResult = parseQuotedString(input, i);
-    //         i = valueResult[_next] - 1;
-    //         // record[key] = valueResult[_value];
-    //         key = "";
-    //     };
-    //     i++;
-    // };
-    // return {
-    //     [_value]: record,
-    //     [_next]: i
-    // }
 }
 function parseChildren(input, startIndex) {
     let i = startIndex;
     let result = [];
     let level = 0;
-    let buffer = "";
     if (input[i] !== "\[") {
         return {
             [_value]: result,
@@ -948,24 +851,13 @@ function parseChildren(input, startIndex) {
         const char = input[i];
         if (char === "[") {
             level++;
-            // buffer += char;
         }
         else if (char === "]") {
             if (level === 0) {
-                // if (buffer.trim()) {
-                //     result = parseToObject(buffer);
-                // };
                 break;
             }
             level--;
-            // buffer += char;
         }
-        // if (char === "\"") {
-        //     const r = parseQuotedString(input, i);
-        //     result.push(r.value);
-        //     i = r[_next];
-        // }
-        // else {
         const htmlTag = parseTagWithIdAndClass(input, i);
         const htmlTagExist = htmlTag != null && htmlTag && htmlTag?.tag[_length];
         if (htmlTagExist) {
@@ -1000,68 +892,12 @@ function parseChildren(input, startIndex) {
             result[_push](text[_value]);
             i = text[_next];
         }
-        // }
-        // if (char === "[") {
-        //     level++;
-        //     // buffer += char;
-        // }
-        // else if (char === "]") {
-        //     if (level === 0) {
-        //         // if (buffer.trim()) {
-        //         //     result = parseToObject(buffer);
-        //         // };
-        //         break;
-        //     }
-        //     level--;
-        //     // buffer += char;
-        // }
-        // else {
-        //     // buffer += char;
-        // };
         i++;
     }
-    // while (/\s/[_test](input[i])) {
-    //     i++;
-    // };
-    // while (input[i] !== "[") {
-    //     i++;
-    // };
-    // i++;
-    // while (i < input[_length]) {
-    //     const char = input[i];
-    //     // if (char === "[" || char === "{") {
-    //     if (char === "[") {
-    //         level++;
-    //         buffer += char;
-    //     }
-    //     else if (char === "]") {
-    //         if (level === 0) {
-    //             if (buffer.trim()) {
-    //                 result = parseToObject(buffer);
-    //             }
-    //             break;
-    //         }
-    //         level--;
-    //         buffer += char;
-    //     }
-    //     // else if (char === "}") {
-    //     //     level--;
-    //     //     buffer += char;
-    //     // }
-    //     else {
-    //         buffer += char;
-    //     }
-    //     i++;
-    // };
     return {
         [_value]: result,
         [_next]: i,
     };
-}
-function printLog(type, ...args) {
-    const dom = createElement(_script, `console.${type}.apply(void 0, ${$JSON[_stringify](args)});`);
-    $document[_body][_appendChild](dom);
-    dom[_remove]();
 }
 function removeEmptyTextNode(element) {
     return $Array[_from](element[_childNodes]).filter((e) => e[_nodeType] === $Node[_ELEMENT_NODE] ||
@@ -1177,12 +1013,12 @@ class Lifecycle {
     #updateTimer;
     // 構造函數，初始化生命週期回調
     constructor(body = {}) {
-        this.#beforeRenderCallback = body[lifecycleAction.before_render] || void 0;
-        this.#renderedCallback = body[lifecycleAction.rendered] || void 0;
-        this.#beforeUpdateCallback = body[lifecycleAction.before_update] || void 0;
-        this.#updatedCallback = body[lifecycleAction.updated] || void 0;
-        this.#beforeDestroyCallback = body[lifecycleAction.before_destroy] || void 0;
-        this.#destroyedCallback = body[lifecycleAction.destroyed] || void 0;
+        this.#beforeRenderCallback = body.before_render || void 0;
+        this.#renderedCallback = body.rendered || void 0;
+        this.#beforeUpdateCallback = body.before_update || void 0;
+        this.#updatedCallback = body.updated || void 0;
+        this.#beforeDestroyCallback = body.before_destroy || void 0;
+        this.#destroyedCallback = body.destroyed || void 0;
     }
     // 執行前置動作
     async #beforeAction(cb) {
@@ -1206,7 +1042,7 @@ class Lifecycle {
         await cb();
         // 計算渲染時間
         this.#renderSec = $Date[_now]() - this.#startAt;
-        // printLog("log", "渲染耗時:", this.#renderSec / 1000);
+        // console.log("render time:", this.#renderSec / 1000);
         // 執行渲染後的回調（如果存在）
         if (this.#renderedCallback == null) {
             return;
@@ -1217,7 +1053,6 @@ class Lifecycle {
     async update(cb) {
         // 清除之前的更新計時器
         clearTimeout(this.#updateTimer);
-        // 設置新的更新計時器，延遲300毫秒執行
         this.#updateTimer = $setTimeout(async () => {
             // 記錄開始時間
             this.#startAt = $Date.now();
@@ -1229,13 +1064,13 @@ class Lifecycle {
             await cb();
             // 計算更新時間
             this.#renderSec = $Date[_now]() - this.#startAt;
-            // printLog("log", "更新耗時:", this.#renderSec / 1000);
+            // console.log("update time:", this.#renderSec / 1000);
             // 執行更新後的回調（如果存在）
             if (this.#updatedCallback == null) {
                 return;
             }
             this.#afterAction(this.#updatedCallback, this.#renderSec / 1000);
-        }, 300);
+        }, 0);
     }
     // 銷毀方法
     async destroy(cb) {
@@ -1249,7 +1084,7 @@ class Lifecycle {
         await cb();
         // 計算銷毀時間
         this.#renderSec = $Date[_now]() - this.#startAt;
-        // printLog("log", "銷毀耗時:", this.#renderSec / 1000);
+        // console.log("destroy time:", this.#renderSec / 1000);
         // 執行銷毀後的回調（如果存在）
         if (this.#destroyedCallback == null) {
             return;
@@ -1259,135 +1094,112 @@ class Lifecycle {
     }
 }
 class QUI {
-    body;
+    element;
     data = {};
     event = {};
-    isScheduled = false;
-    lazyloadObserver;
     #isInit = true;
-    #vdomModel = null;
-    #vdomTemp = null;
-    #vdomNow = null;
     #lifecycle = null;
-    constructor(body) {
-        const id = $String(body[_id] || "")[_trim]();
-        let dom;
-        // 驗證版權
-        if (copyright[_length] != 93) {
-            return;
-        }
-        // * 檢查 DOM ID 是否存在
-        if (id[_length] < 1) {
-            if (typeof body[_render] == "function") {
-                const render = body[_render]();
-                dom = $document.createElement("section");
-                dom.id = getUniqueID(64);
-                dom.className = "QUIFragment";
-                dom[_appendChild](htmlParser(render));
+    // NOTE: 需重新渲染的 key
+    #bindingKeys = new Set();
+    // NOTE: 有綁定資料與最後一次渲染狀態，用於更新時比較
+    #bindingBlocks = new Set();
+    // NOTE: 與 key 相關的區塊
+    #bindingBlocksMap = new Map();
+    get body() {
+        return this.element;
+    }
+    constructor(config) {
+        const id = String(config.id || "").trim();
+        const renderText = typeof config.render == "function" ? config.render() : null;
+        let rootElement = ((_) => {
+            if (id.length < 1) {
+                if (renderText != null) {
+                    const uuid = getUniqueID(64);
+                    const section = document.createElement("section");
+                    section.id = uuid;
+                    section.classList.add("QUIFragment");
+                    section.appendChild(htmlParser(renderText));
+                    return section;
+                }
+                else {
+                    console.error(error.notExist.domId);
+                    return null;
+                }
             }
             else {
-                printLog(_error, error.notExist.domId);
-                return;
+                return document.getElementById(id);
             }
-        }
-        else {
-            dom = $document[_getElementById](id);
-        }
-        // * 檢查 DOM 元素是否存在
-        if (dom == null) {
-            printLog(_error, error.notExist.dom);
+        })();
+        if (rootElement == null) {
+            console.error(error.notExist.dom);
             return;
         }
-        // * 複製原始元素以供渲染使用
-        this.#vdomModel = dom[_cloneNode](true);
-        this.#vdomNow = new vDOM(this.#vdomModel);
-        // * 如果提供了自定義渲染函數
-        if (typeof body[_render] == "function") {
-            const render = body[_render]();
-            const temp = createElement(_temp);
-            const domNew = dom[_cloneNode](true);
-            temp[_appendChild](htmlParser(render));
-            domNew[_replaceChildren](temp);
-            this.#vdomModel = domNew;
+        this.#init(config, rootElement, renderText);
+    }
+    async #init(config, rootElement, renderText) {
+        const dic = await this.#i18nDic(config);
+        this.element = rootElement;
+        this.data =
+            (config.once ?? false)
+                ? dic
+                : createReactiveObject(dic, "", (path) => {
+                    // TODO: 先暫時只紀錄第一層的 key
+                    this.#bindingKeys.add(String(path).split(".")[0]);
+                    this.#lifecycle?.update(() => this.#updateVdom(false));
+                });
+        this.event = config.event || {};
+        const option = config.option || {};
+        if (option.svg !== false) {
+            setSvgListener();
         }
-        this.#geti18nData(body).then((data) => {
-            // * 設置組件屬性
-            this[_body] = dom;
-            this[_data] =
-                (body.once ?? false)
-                    ? data
-                    : createReactiveObject(data, "", (_) => {
-                        // * 當數據變化時觸發更新生命週期
-                        this.#lifecycle?.update(() => this.#updateVdom());
-                    });
-            this[_event] = body[_event] || {};
-            // * 處理額外選項
-            const option = body[_option] || {};
-            // * 如果未禁用，則設置 SVG 監聽器
-            if (option[_svg] !== false) {
-                setSvgListener();
+        if (option.lazyload !== false) {
+            setLazyloadListener();
+        }
+        const when = config.when || {};
+        this.#lifecycle = new Lifecycle({
+            before_render: when.before_render,
+            rendered: when.rendered,
+            before_update: when.before_update,
+            updated: when.updated,
+            before_destroy: when.before_destroy,
+            destroyed: when.destroyed,
+        });
+        this.#lifecycle.render(async () => {
+            // NOTE: 以模板語法取代原始 dom
+            if (renderText != null) {
+                const temp = document.createDocumentFragment();
+                temp.appendChild(htmlParser(renderText));
+                rootElement.replaceChildren(temp);
             }
-            // * 如果未禁用，則為圖片設置延遲加載
-            if (option[_lazyload] !== false) {
-                setLazyloadListener();
-                this.lazyloadObserver = lazyloadObserver;
+            await this.#importPathTemplates(rootElement);
+            this.#scanAttrs(rootElement);
+            this.#scanNodes(rootElement);
+            for (const block of this.#bindingBlocks) {
+                const keys = block.kind === "for" ? [block.source, ...block.itemBaseKeys] : [...block.baseKeys];
+                for (const key of keys) {
+                    const set = this.#bindingBlocksMap.get(key) ?? new Set();
+                    set.add(block);
+                    this.#bindingBlocksMap.set(key, set);
+                }
             }
-            // * 處理生命週期鉤子
-            // TODO: 在 v1.0.0 中移除對 'lifecycle' 和直接生命週期方法的支持
-            const when = body["when"] || body["lifecycle"] || body || {};
-            this.#lifecycle = new Lifecycle({
-                before_render: when[lifecycleAction.before_render] || when[lifecycleAction.beforeRender],
-                rendered: when[lifecycleAction.rendered],
-                before_update: when[lifecycleAction.before_update] || when[lifecycleAction.beforeUpdate],
-                updated: when[lifecycleAction.updated],
-                before_destroy: when[lifecycleAction.before_destroy] || when[lifecycleAction.beforeDestroy],
-                destroyed: when[lifecycleAction.destroyed],
-            });
-            // * 執行初始渲染
-            this.#lifecycle.render(async () => {
-                await this.#updateVdom();
-                this.#isInit = false;
-            });
+            await this.#updateVdom(true);
+            this.#isInit = false;
         });
     }
-    async fragment() {
-        await this.#updateVdom();
-        let fragment = new DocumentFragment();
-        for (let e of [...this[_body].childNodes]) {
-            if (e.nodeType === Node.TEXT_NODE) {
-                const textContent = String(e.nodeValue).trim();
-                fragment.appendChild(document.createTextNode(textContent));
-            }
-            else {
-                fragment.appendChild(e.cloneNode(true));
-            }
-        }
-        return fragment;
-    }
-    lang(lang) {
-        if (!$Object.hasOwn(this.data.quickui_i18n, lang)) {
-            return;
-        }
-        this.data.quickui_i18nLang = lang;
-    }
-    async #geti18nData(body = {}) {
-        let data = body[_data] || {};
+    async #i18nDic(config = {}) {
+        let data = config.data || {};
         // 初始化 i18n，檢查是否為物件
-        if (typeof body.i18n === "object" && body.i18n != null) {
-            const i18n = body.i18n;
+        if (typeof config.i18n === "object" && config.i18n != null) {
+            const i18n = config.i18n;
             data.quickui_i18n = {};
             for (const [key, value] of Object.entries(i18n)) {
                 if (typeof value === "string" && value.trim().length > 0) {
                     // 若子項目為字串，透過 fetch 讀取檔案
                     try {
                         const response = await fetch(value.trim());
-                        if (!response.ok) {
-                            throw new Error(`Failed to load i18n file for ${key}`);
-                        }
-                        const json = await response.json();
-                        data.quickui_i18n[key] = json;
+                        data.quickui_i18n[key] = response.ok ? await response.json() : {};
                     }
-                    catch (error) {
+                    catch {
                         // 若讀取失敗，設置為空記錄
                         data.quickui_i18n[key] = {};
                     }
@@ -1403,325 +1215,594 @@ class QUI {
             data.quickui_i18n = {};
         }
         // 設置當前語言
-        data.quickui_i18nLang = body.i18nLang || "zh";
+        data.quickui_i18nLang = config.i18nLang || "en";
         return data;
     }
-    // * 更新虛擬 DOM
-    #updateVdom() {
-        return new $Promise(async (cb) => {
-            // * 檢查虛擬 DOM 模型是否存在
-            if (this.#vdomModel == null) {
-                printLog(_error, error.notExist.vdomModel);
-                return;
-            }
-            // * 複製原始模板以創建臨時虛擬 DOM
-            this.#vdomTemp = new vDOM(this.#vdomModel);
-            // * 檢查臨時虛擬 DOM 是否成功創建
-            if (this.#vdomTemp == null) {
-                printLog(_error, error.notExist.vdomTemp);
-                return;
-            }
-            // * 深度複製當前數據到臨時虛擬 DOM
-            this.#vdomTemp[_data] = $JSON[_parse]($JSON[_stringify](this[_data]));
-            // * 更新臨時虛擬 DOM 的子元素
-            await this.#vdomTemp.updateChildren();
-            // * 將臨時虛擬 DOM 的變更應用到實際 DOM
-            this.isScheduled = true;
-            requestAnimationFrame(() => {
-                this.#renderChange();
-                this.isScheduled = false; // 重置排程狀態
-                // * 完成更新，調用回調函數
-                cb(true);
-            });
-        });
-    }
-    // * 渲染元素
-    #renderChange() {
-        const dom = this[_body];
-        // * 檢查目標 DOM 元素是否存在
-        if (dom == null) {
-            printLog("error", error.notExist.dom);
-            return;
-        }
-        // * 比較新舊虛擬 DOM 元素的差異
-        const patches = this.#vdomTemp?.getPatches(this.#vdomNow); //this.#diff(this.#vdomNow, this.#vdomTemp);
-        // * 將差異更新應用到實際 DOM 元素
-        if ($Array[_isArray](patches)) {
-            this.#applyPatch(dom, patches);
-        }
-        // * 移除所有帶有 `:if` 屬性的元素上的該屬性
-        for (let e of dom[_querySelectorAll]("*[\\:if]")) {
-            e[_removeAttribute](":if");
-        }
-        // * 添加 'show' 類別以顯示元素
-        dom[_classList][_add](_show);
-        // * 處理展開效果
-        // TODO: 在未來版本中移除對 'animation' 屬性的支持
-        if (dom[_getAttribute](_effect) == "expand" || dom[_getAttribute](_animation) == "expand") {
-            dom[_style][_minHeight] = dom[_scrollHeight] + "px";
-        }
-        // * 延遲移除特定屬性和類別
-        // TODO: 在未來版本中移除對 'animation' 屬性的支持
-        $setTimeout(() => {
-            dom[_removeAttribute](_effect);
-            dom[_removeAttribute](_animation);
-            dom[_removeAttribute](_mask);
-            dom[_classList][_remove]("fade-in");
-            dom[_classList][_remove]("loading-block");
-            dom[_classList][_remove]("expand");
-            dom[_classList][_remove]("show");
-        }, 300);
-        // * 更新當前虛擬 DOM 為最新狀態
-        this.#vdomNow = this.#vdomTemp;
-        this.#vdomTemp = null;
-    }
-    // * 應用差異到 DOM
-    #applyPatch(dom, patches) {
-        // * 檢查 DOM 元素是否存在
-        // * 檢查差異陣列是否有效
-        if (dom == null || !$Array[_isArray](patches)) {
-            return;
-        }
-        // * 處理移除操作
-        this.#patchDoRemove(dom, patches);
-        // * 遍歷所有差異並應用
-        for (const patch of patches) {
-            const { index } = patch;
-            const index_ary = $JSON[_parse]($JSON[_stringify](index || []));
-            let append_index;
-            // * 特殊處理附加操作的索引
-            if (patch.type === patchAction.append) {
-                append_index = index_ary?.pop();
-            }
-            // * 獲取目標節點
-            const targetNode = index_ary ? this.#getNodeByPath(dom, index_ary) : dom;
-            if (!targetNode) {
-                continue;
-            }
-            // * 創建新元素
-            if (patch.type === patchAction.create && _vdom in patch) {
-                this.#patchDoCreate(targetNode, patch);
-            }
-            // * 替換現有元素
-            else if (patch.type === patchAction.replace && _vdom in patch && targetNode[_parentNode] != null) {
-                this.#patchDoReplace(targetNode, patch);
-            }
-            // * 附加新元素
-            else if (patch.type === patchAction.append && _vdom in patch && append_index != null) {
-                this.#patchDoAppend(targetNode, patch, append_index);
-            }
-            // * 更新元素屬性
-            else if (patch.type === patchAction.prop && _key in patch && _value in patch && targetNode instanceof Element) {
-                this.#patchProp(targetNode, patch.key, patch.value, patch[_vdom]);
-            }
-            // * 更新文本內容
-            else if (patch.type === patchAction.text && _value in patch && targetNode.nodeType === $Node[_TEXT_NODE]) {
-                targetNode[_textContent] = patch.value || "";
-            }
-        }
-    }
-    // * 處理移除操作
-    #patchDoRemove(dom, patches) {
-        const patchesRemove = patches
-            .filter((p) => p.type === patchAction.remove)
-            .sort((a, b) => {
-            // * 比較 `index` 的長度
-            const layerLength = (b.index.length || 0) - (a.index.length || 0);
-            // * 若長度不同，優先按長度排序
-            if (layerLength !== 0) {
-                return layerLength;
-            }
-            // * 若長度相同，按字典順序比較每個位置的數字
-            for (let i = 0; i < (a.index.length || 0); i++) {
-                if ((a.index[i] || 0) !== (b.index[i] || 0)) {
-                    // * 按降序比較每個數字
-                    return (b.index[i] || 0) - (a.index[i] || 0);
+    async #importPathTemplates(rootElement) {
+        const directives = [tagFor, tagIf, tagElseIf, tagElif, tagElse];
+        // * 檢查父元素群是否有 {:for/:if}
+        const inDirectiveBlock = (element) => {
+            for (let e = element.parentElement; e != null && e !== rootElement; e = e.parentElement) {
+                if (directives.some((name) => e.hasAttribute(name))) {
+                    return true;
                 }
             }
-            return 0;
-        });
-        // * 執行移除操作
-        for (const patch of patchesRemove) {
-            const domChild = this.#getNodeByPath(dom, patch.index);
-            if (domChild == null || domChild[_parentNode] == null) {
+            return false;
+        };
+        for (;;) {
+            const temps = Array.from(rootElement.querySelectorAll("temp"));
+            for (const e of temps) {
+                // NOTE: 不靜默略過不支援 {:if/:for} + :path 同一個元素的錯誤
+                if (e.hasAttribute(tagPath) && directives.some((name) => e.hasAttribute(name))) {
+                    console.error(error.invalid.pathWithDirective, e);
+                    e.removeAttribute(tagPath);
+                }
+            }
+            // NOTE: 父元素有 {:for/:if} 暫不渲染子內容
+            const target = temps.find((e) => e.hasAttribute(tagPath) && !inDirectiveBlock(e));
+            if (target == null) {
+                return;
+            }
+            const value = target.getAttribute(tagPath) || "";
+            const url = String(this.#getDataValue(value, this.data) ?? value).trim();
+            if (url.length < 1) {
+                target.removeAttribute(tagPath);
                 continue;
             }
-            domChild[_parentNode][_removeChild](domChild);
+            const response = await fetch(url).catch(() => null);
+            if (response?.ok !== true) {
+                console.error(response == null ? error.unavailable.pathFetch(url) : error.upstream.pathFetch(url, response.status));
+                target.remove();
+                continue;
+            }
+            const text = await response.text();
+            const box = document.createElement("div");
+            box.innerHTML = text;
+            target.replaceWith(...Array.from(box.childNodes));
         }
     }
-    // * 處理創建操作
-    #patchDoCreate(targetNode, patch) {
-        if (patch.type !== patchAction.create || !(_vdom in patch)) {
+    // NOTE: 收集元素的綁定屬性為屬性區塊
+    #scanAttrs(targetElement) {
+        const props = {};
+        for (const attr of Array.from(targetElement.attributes)) {
+            const value = attr.value.trim();
+            if (this.#isSyntax(attr.name) || value.startsWith("i18n.")) {
+                props[attr.name] = value;
+            }
+        }
+        if (Object.keys(props).length < 1) {
             return;
         }
-        // * 創建新元素或文本節點
-        const newElement = typeof patch[_vdom] === "string" ? $document[_createTextNode](patch[_vdom]) : this.#createElement(patch[_vdom]);
-        if (targetNode[_parentElement] == null) {
-            return;
+        const keys = new Set();
+        for (const [name, value] of Object.entries(props)) {
+            for (const key of this.#attrBaseKeys(name, value)) {
+                keys.add(key);
+            }
         }
-        // * 將新元素添加到目標節點
-        targetNode[_parentElement][_appendChild](newElement);
+        this.#bindingBlocks.add({
+            kind: "attr",
+            element: targetElement,
+            props,
+            baseKeys: keys,
+            values: {},
+        });
     }
-    // * 處理替換操作
-    #patchDoReplace(targetNode, patch) {
-        if (patch.type !== patchAction.replace || !(_vdom in patch) || targetNode[_parentNode] == null) {
-            return;
-        }
-        // * 創建新元素或文本節點
-        const newElement = typeof patch[_vdom] === "string" ? $document[_createTextNode](patch[_vdom]) : this.#createElement(patch[_vdom]);
-        // * 替換目標節點
-        targetNode[_parentNode].replaceChild(newElement, targetNode);
-        if (newElement instanceof Text || typeof patch[_vdom] === "string") {
-            return;
-        }
-        // * 設置新元素的屬性
-        for (const key in patch[_vdom][_props]) {
-            this.#patchProp(newElement, key, patch[_vdom][_props][key] || "", patch[_vdom]);
-        }
-        // * 更新子元素
-        this.#appendChild(patch[_vdom], newElement);
+    #isSyntax(key) {
+        return key.startsWith(":") || key.startsWith("q-") || key.startsWith("@") || key.startsWith("qe-");
     }
-    // * 處理附加操作
-    #patchDoAppend(targetNode, patch, append_index) {
-        if (patch.type !== patchAction.append || !(_vdom in patch) || append_index == null) {
+    #scanNodes(rootElement) {
+        const elseTags = [tagElseIf, tagElif, tagElse];
+        const nodes = Array.from(rootElement.childNodes);
+        for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
+            // NOTE: {{ 替換文字 }}
+            if (node.nodeType === Node.TEXT_NODE) {
+                const template = node.textContent || "";
+                if (regexText.test(template)) {
+                    this.#bindingBlocks.add({
+                        kind: "text",
+                        node: node,
+                        template,
+                        baseKeys: this.#baseKeysOf([node]),
+                        value: null,
+                    });
+                }
+                continue;
+            }
+            if (!(node instanceof Element)) {
+                continue;
+            }
+            // NOTE: :for
+            if (node.hasAttribute(tagFor)) {
+                const valFor = node.getAttribute(tagFor) || "";
+                const start = document.createComment(tagFor);
+                const end = document.createComment("/" + tagFor);
+                const template = node.cloneNode(true);
+                template.removeAttribute(tagFor);
+                node.replaceWith(start, end);
+                const val2 = (valFor.match(regexForVal2) || [])[1] || "";
+                const itemBaseKeys = this.#baseKeysOf([template]);
+                const val0 = (valFor.match(regexForVal0) || [])[1] || "";
+                const val1 = (valFor.match(regexForVal1) || [])[1];
+                itemBaseKeys.delete(val0);
+                if (val1) {
+                    itemBaseKeys.delete(val1);
+                }
+                this.#bindingBlocks.add({
+                    kind: "for",
+                    start,
+                    end,
+                    template,
+                    val0,
+                    val1,
+                    val2,
+                    keyExpr: node.getAttribute(tagKey) || "",
+                    source: val2.split(".")[0],
+                    itemBaseKeys,
+                    items: [],
+                    version: 0,
+                });
+                continue;
+            }
+            // NOTE: :if/:else-if/:elif/:else
+            if (node.hasAttribute(tagIf)) {
+                const group = [node];
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const next = nodes[j];
+                    if (next.nodeType === Node.COMMENT_NODE || (next.nodeType === Node.TEXT_NODE && !(next.textContent || "").trim())) {
+                        continue;
+                    }
+                    if (next instanceof Element && elseTags.some((name) => next.hasAttribute(name))) {
+                        group.push(next);
+                        i = j;
+                        continue;
+                    }
+                    break;
+                }
+                const start = document.createComment(tagIf);
+                const end = document.createComment("/" + tagIf);
+                node.before(start, end);
+                const templates = group.map((e) => e.cloneNode(true));
+                for (const e of group) {
+                    e.remove();
+                }
+                this.#bindingBlocks.add({
+                    kind: "if",
+                    start,
+                    end,
+                    templates,
+                    baseKeys: this.#baseKeysOf(templates),
+                    nodes: [],
+                    version: 0,
+                });
+                continue;
+            }
+            // NOTE: 移除未使用得 :else-if/:elif/:else
+            for (const name of elseTags) {
+                node.removeAttribute(name);
+            }
+            // NOTE: 遞迴掃描子節點
+            this.#scanAttrs(node);
+            this.#scanNodes(node);
+        }
+    }
+    #baseKeysOf(childNodes) {
+        const keys = new Set();
+        for (const node of childNodes) {
+            this.#trackBaseKeys(node, keys, new Set());
+        }
+        return keys;
+    }
+    #trackBaseKeys(rootNode, keys, directiveKeys) {
+        const append = (key, directiveKeys) => {
+            if (key && !directiveKeys.has(key)) {
+                keys.add(key);
+            }
+        };
+        if (rootNode.nodeType === Node.TEXT_NODE) {
+            const text = rootNode.textContent || "";
+            if (regexText.test(text)) {
+                for (const key of this.#expressionBaseKeys(text)) {
+                    append(key, directiveKeys);
+                }
+            }
             return;
         }
-        // * 創建新元素或文本節點
-        const newElement = typeof patch[_vdom] === "string" ? $document[_createTextNode](patch[_vdom]) : this.#createElement(patch[_vdom]);
-        const nodeNext = removeEmptyTextNode(targetNode)[append_index];
-        // * 將新元素插入到正確的位置
-        if (nodeNext == null) {
-            targetNode[_appendChild](newElement);
-        }
-        else {
-            targetNode.insertBefore(newElement, nodeNext);
-        }
-        if (typeof patch[_vdom] === "string") {
+        // NOTE: 註解等非 Element 節點沒有屬性與子節點
+        if (!(rootNode instanceof Element)) {
             return;
         }
-        // * 設置新元素的屬性
-        for (const [key, value] of $Object.entries(patch[_vdom][_props])) {
-            this.#patchProp(newElement, key, value || "", patch[_vdom]);
+        // NOTE: loopKeys 記錄 :for 的項目名與索引名，傳給此元素的屬性與子節點，用於排除區域變數
+        let loopKeys = directiveKeys;
+        const valFor = rootNode.getAttribute(tagFor);
+        if (valFor != null) {
+            for (const key of this.#attrBaseKeys(tagFor, valFor.trim())) {
+                append(key, directiveKeys);
+            }
+            const val0 = (valFor.match(regexForVal0) || [])[1];
+            const val1 = (valFor.match(regexForVal1) || [])[1];
+            loopKeys = new Set(directiveKeys);
+            if (val0) {
+                loopKeys.add(val0);
+            }
+            if (val1) {
+                loopKeys.add(val1);
+            }
         }
-        // * 更新子元素
-        this.#appendChild(patch[_vdom], newElement);
+        for (const attr of Array.from(rootNode.attributes)) {
+            if (attr.name === tagFor) {
+                continue;
+            }
+            for (const key of this.#attrBaseKeys(attr.name, attr.value.trim())) {
+                append(key, loopKeys);
+            }
+        }
+        // NOTE: 巢狀處理子節點
+        for (const child of Array.from(rootNode.childNodes)) {
+            this.#trackBaseKeys(child, keys, loopKeys);
+        }
+    }
+    #attrBaseKeys(tagName, tagVal) {
+        // NOTE: :model 是反向綁定，dom change => data change
+        if (tagName.toLowerCase().startsWith(tagModel)) {
+            return [];
+        }
+        // NOTE: :for
+        if (tagName === tagFor) {
+            return [((tagVal.match(regexForVal2) || [])[1] || "").split(".")[0]];
+        }
+        // NOTE: :if/:else-if/:elif/:else
+        if (tagName === tagIf || tagName === tagElseIf || tagName === tagElif) {
+            return [tagVal.split(regexCompare)[0].trim().split(".")[0]];
+        }
+        if (tagName === tagElse) {
+            return [];
+        }
+        // NOTE: {{ }}
+        if (this.#isSyntax(tagName) || tagName === tagPath) {
+            return this.#expressionBaseKeys(tagVal);
+        }
+        if (tagVal.startsWith("i18n.") || regexText.test(tagVal)) {
+            return this.#expressionBaseKeys(tagVal);
+        }
+        return [];
+    }
+    #expressionBaseKeys(value) {
+        // NOTE: {{ }}
+        const found = value.match(new RegExp(regexText, "g"));
+        const exprs = found ? found.map((e) => ((e.match(regexText) || [])[1] || "").trim()) : [value.trim()];
+        const keys = [];
+        for (const expr of exprs) {
+            // NOTE: i18n
+            if (expr.startsWith("i18n.")) {
+                keys.push("quickui_i18nLang");
+                continue;
+            }
+            // NOTE: CALC(list.0.price * 2) => list.0.price => list
+            const fn = expr.match(/^(?:CALC|LENGTH|UPPER|LOWER|DATE)\(\s*([\w\.]+)/);
+            // NOTE: user.name => user.name => user
+            const path = fn ? fn[1] : (expr.match(/^([\w\.]+)/) || [])[1];
+            if (path) {
+                keys.push(path.split(".")[0]);
+            }
+        }
+        return keys;
+    }
+    // * 透過 vDOM 展開模板並建立實際節點
+    async #renderTemplate(templates, scope, root) {
+        const wrap = document.createElement("div");
+        for (const template of templates) {
+            wrap.appendChild(template.cloneNode(true));
+        }
+        const vdom = new vDOM(wrap);
+        vdom.data = root;
+        // * `:for` 項目以區域資料渲染
+        if (scope != null) {
+            for (const child of vdom.children) {
+                if (typeof child !== "string") {
+                    child.data = scope;
+                }
+            }
+        }
+        await vdom.updateChildren();
+        return vdom.children.map((child) => (typeof child === "string" ? document.createTextNode(child) : this.#build(child)));
+    }
+    // * 依 vDOM 建立元素，綁定屬性待子元素建立後再套用
+    #build(vdom) {
+        const element = document.createElement(vdom.tag);
+        const props = Object.entries(vdom.props);
+        for (const [key, value] of props) {
+            if (!this.#isSyntax(key) && !String(value).startsWith("i18n.")) {
+                element.setAttribute(key, value);
+            }
+        }
+        for (const child of vdom.children) {
+            element.appendChild(typeof child === "string" ? document.createTextNode(child) : this.#build(child));
+        }
+        for (const [key, value] of props) {
+            if (key === tagKey) {
+                continue;
+            }
+            if (this.#isSyntax(key) || String(value).startsWith("i18n.")) {
+                this.#patchProp(element, key, value || "", vdom);
+            }
+        }
+        return element;
+    }
+    // * 計算 `:for` 新項目，內容未變的項目沿用既有節點，回傳套用函式
+    async #planFor(block, root, force) {
+        const data = this.#getDataValue(block.val2, root);
+        const entries = Array.isArray(data)
+            ? data.map((item, index) => [index, item])
+            : data != null && typeof data === "object"
+                ? Object.entries(data)
+                : [];
+        const isArray = Array.isArray(data);
+        const old = new Map(block.items.map((item) => [item.key, item]));
+        const seen = new Map();
+        const items = [];
+        let keyMissing = false;
+        for (const [index, item] of entries) {
+            const scope = isArray ? { [block.val0]: item, [block.val2]: data } : { [block.val0]: index, [block.val2]: data };
+            if (block.val1) {
+                scope[block.val1] = isArray ? index : item;
+            }
+            // * 以 `:key` 或索引作為項目鍵，重複鍵加上序號
+            let rawKey = block.keyExpr ? block.keyExpr.split(".").reduce((value, name) => value?.[name], scope) : index;
+            if (rawKey == null) {
+                keyMissing = true;
+                rawKey = block.keyExpr;
+            }
+            let key = String(rawKey);
+            const count = seen.get(key) || 0;
+            seen.set(key, count + 1);
+            if (count > 0) {
+                key = key + "#" + count;
+            }
+            // * 以項目內容快照判斷是否需要重新渲染
+            const snap = JSON.stringify(isArray && !block.val1 ? item : [index, item]);
+            const prev = old.get(key);
+            const nodes = !force && prev != null && prev.snap === snap ? prev.nodes : await this.#renderTemplate([block.template], scope, root);
+            items.push({ key, snap, nodes });
+        }
+        if (keyMissing) {
+            console.error(error.notExist.forKey(block.keyExpr));
+        }
+        return () => {
+            // * 移除不再使用的節點
+            const keep = new Set(items.flatMap((item) => item.nodes));
+            for (const item of block.items) {
+                for (const node of item.nodes) {
+                    if (!keep.has(node)) {
+                        node.parentNode?.removeChild(node);
+                    }
+                }
+            }
+            // * 依新順序插入，位置正確的節點不移動
+            let cursor = block.start;
+            for (const item of items) {
+                for (const node of item.nodes) {
+                    if (cursor.nextSibling !== node) {
+                        cursor.parentNode.insertBefore(node, cursor.nextSibling);
+                    }
+                    cursor = node;
+                }
+            }
+            block.items = items;
+        };
+    }
+    #i18n(key) {
+        let value = (this.data.quickui_i18n || {})[this.data.quickui_i18nLang];
+        if (value == null) {
+            return key;
+        }
+        for (const segment of key.split(".")) {
+            value = value[segment];
+            if (value === undefined) {
+                break;
+            }
+        }
+        return value !== undefined ? value : key;
+    }
+    // NOTE: :* 屬性替換
+    #attrReplace(block) {
+        const vdom = { tag: block.element.tagName.toLowerCase(), data: null };
+        for (const [key, value] of Object.entries(block.props)) {
+            // * `:key` 不輸出；`:model` 只在初始化時綁定
+            if (key === tagKey || (!this.#isInit && key.toLowerCase().startsWith(tagModel))) {
+                continue;
+            }
+            const resolved = value.startsWith("i18n.")
+                ? String(this.#i18n(value.replace(/^i18n\./, "")))
+                : JSON.stringify(this.#getDataValue(value, this.data) ?? value);
+            if (block.values[key] === resolved) {
+                continue;
+            }
+            block.values[key] = resolved;
+            this.#patchProp(block.element, key, value, vdom);
+        }
+    }
+    // NOTE: {{ }} 內容替換
+    #textReplace(block) {
+        let value = block.template;
+        for (const item of block.template.match(new RegExp(regexText, "g")) || []) {
+            const fit = ((item.match(regexText) || [])[1] || "").trim();
+            if (fit.length < 1) {
+                continue;
+            }
+            const resolved = fit.startsWith("i18n.") ? this.#i18n(fit.replace(/^i18n\./, "")) : this.#getDataValue(fit, this.data);
+            if (resolved == null) {
+                continue;
+            }
+            value = value.replace(new RegExp("{{\\s*?" + fit.replace(/(\?|\.|\+|\*|\\|\%|\-|\(|\))/g, "\\$1") + "\\s*?}}", "i"), () => String(resolved));
+        }
+        if (value !== block.value) {
+            block.node.textContent = value;
+            block.value = value;
+        }
+    }
+    // NOTE: :if/:else-if/:elif/:else 區塊替換
+    #directiveReplace(block, nodes) {
+        for (const node of block.nodes) {
+            node.parentNode?.removeChild(node);
+        }
+        let cursor = block.start;
+        for (const node of nodes) {
+            cursor.parentNode.insertBefore(node, cursor.nextSibling);
+            cursor = node;
+        }
+        block.nodes = nodes;
+    }
+    // * all=true 時全部渲染，用於初始化
+    async #updateVdom(renderAll) {
+        const changed = this.#bindingKeys;
+        this.#bindingKeys = new Set();
+        const hit = (keys) => renderAll || [...keys].some((key) => changed.has(key));
+        // * 深度複製當前數據供本輪渲染使用
+        const root = JSON.parse(JSON.stringify(this.data));
+        const jobs = [];
+        // * 全部渲染時走全部區塊，否則只取變動根鍵索引到的區塊
+        const blocks = renderAll ? this.#bindingBlocks : new Set([...changed].flatMap((key) => [...(this.#bindingBlocksMap.get(key) ?? [])]));
+        for (const block of blocks) {
+            try {
+                // * 項目依賴變動 → 全部重繪；來源資料變動 → 依鍵比對
+                if (block.kind === "for") {
+                    const force = hit(block.itemBaseKeys);
+                    if (force || changed.has(block.source)) {
+                        const version = ++block.version;
+                        const apply = await this.#planFor(block, root, force);
+                        jobs.push([block.kind, () => block.version === version && apply()]);
+                    }
+                }
+                else if (block.kind === "if" && hit(block.baseKeys)) {
+                    const version = ++block.version;
+                    const nodes = await this.#renderTemplate(block.templates, null, root);
+                    jobs.push([block.kind, () => block.version === version && this.#directiveReplace(block, nodes)]);
+                }
+                else if (block.kind === "text" && hit(block.baseKeys)) {
+                    jobs.push([block.kind, () => this.#textReplace(block)]);
+                }
+                else if (block.kind === "attr" && hit(block.baseKeys)) {
+                    jobs.push([block.kind, () => this.#attrReplace(block)]);
+                }
+            }
+            catch (err) {
+                console.error(error.internal.renderBlock(block.kind), err);
+            }
+        }
+        // * 於下一幀一次套用所有變更
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        for (const [kind, job] of jobs) {
+            try {
+                job();
+            }
+            catch (err) {
+                console.error(error.internal.renderBlock(kind), err);
+            }
+        }
+        this.#renderEffects();
+    }
+    // * 處理顯示與展開效果
+    #renderEffects() {
+        const dom = this.element;
+        dom.classList.add(_show);
+        if (dom.getAttribute(_effect) == "expand") {
+            dom.style.minHeight = dom.scrollHeight + "px";
+        }
+        setTimeout(() => {
+            dom.removeAttribute(_effect);
+            dom.removeAttribute(_mask);
+            dom.classList.remove("fade-in");
+            dom.classList.remove("loading-block");
+            dom.classList.remove("expand");
+            dom.classList.remove("show");
+        }, 300);
     }
     // * 依據 `props` 屬性渲染 attributes
     #patchProp(element, key, value, vdom) {
         let processedValue = value;
-        if (value && typeof value === "string" && value.startsWith("i18n.")) {
+        if (value.startsWith("i18n.")) {
             const i18nKey = value.replace(/^i18n\./, "");
-            const currentLang = this[_data].quickui_i18nLang;
-            const translations = this[_data].quickui_i18n[currentLang];
-            if (translations && translations[i18nKey]) {
+            const currentLang = this.data.quickui_i18nLang;
+            const translations = this.data.quickui_i18n[currentLang];
+            if (i18nKey.includes(".")) {
+                console.error(error.invalid.i18nNestedAttr(value));
+            }
+            else if (translations && translations[i18nKey]) {
                 processedValue = translations[i18nKey];
             }
         }
-        // * 值等於 `null`
-        // * └── 移除 attributes
-        if (processedValue == null) {
-            element[_removeAttribute](key);
-        }
         // * `props` 屬性由 `:@` / `@` 開頭
         // * └── 設置 event
-        else if (key[_startsWith](":@") || key[_startsWith]("@") || key[_startsWith]("qe-")) {
-            this.#addEventListener(element, key, processedValue, vdom);
+        if (key.startsWith(":@") || key.startsWith("@") || key.startsWith("qe-")) {
+            if (!key.startsWith(":@")) {
+                const action = this.#getDataValue(processedValue, vdom.data) || processedValue;
+                element[key.replace(/^(\@|qe-)/, "on")] = this.event[action];
+            }
+            element.removeAttribute(key);
         }
         // * `props` 屬性等於 `:model`
         // * └── 設置數據綁定
-        else if (key[_toLowerCase]()[_startsWith](tagModel)) {
+        else if (key.toLowerCase().startsWith(tagModel)) {
             this.#addInputListener(element, key, processedValue);
         }
         // * `props` 屬性由 `:` 開頭
         // * └── 設置 attributes
-        else if (key[_startsWith](":") || key[_startsWith]("q-")) {
+        else if (key.startsWith(":") || key.startsWith("q-")) {
             this.#setAttribute(element, key, processedValue, vdom);
         }
         // * 直接設置 attributes
-        else if (element != null && element.nodeType === 1) {
-            element[_setAttribute](key, processedValue);
+        else {
+            element.setAttribute(key, processedValue);
         }
-        if (element && element[_getAttribute] && element[_getAttribute](tagFor)) {
-            element[_removeAttribute](tagFor);
-        }
-    }
-    // * 設置 `props` 屬性由 `:@` / `@` 開頭的數據綁定
-    #addEventListener(element, key, value, vdom) {
-        if (element.nodeType !== 1) {
-            return;
-        }
-        ((_) => {
-            if (key[_startsWith]("@") === false && key[_startsWith]("qe-") === false) {
-                return;
-            }
-            const event = key[_replace](/^(\@|qe-)/, "on");
-            const val = this.#getDataValue(value, vdom[_data]) || value;
-            const action = this[_event][val];
-            element[event] = action;
-        })();
-        // (_ => {
-        //     if (key[_startsWith](":@") === false) {
-        //         return
-        //     };
-        //     const event = key[_replace](/^\:\@/, "on");
-        //     const for_value = this.#getDataValue(value, vdom[_data]);
-        //     const action = this[_event][for_value];
-        //     (element as any)[event] = action
-        // })();
-        element[_removeAttribute](key);
     }
     // * 設置 `props` 屬性等於 `:model`的數據綁定
     #addInputListener(element, key, value) {
-        if (element.nodeType !== 1 || value == null || !/(input|select|textarea)/i[_test](element[_tagName])) {
+        if (!/(input|select|textarea)/i.test(element.tagName)) {
+            return;
+        }
+        if (value.includes(".")) {
+            console.error(error.invalid.modelNested(value));
+            element.setAttribute(key, value);
             return;
         }
         const is_input = element instanceof HTMLInputElement;
         const is_textarea = element instanceof HTMLTextAreaElement;
         const is_select = element instanceof HTMLSelectElement;
-        const type = element[_getAttribute]("type");
+        const type = element.getAttribute("type");
         if (is_input && (type === "checkbox" || type === "radio")) {
-            element[_addEventListener]("change", (e) => {
-                this[_data][value] = [
-                    ...$document.body.querySelectorAll("input[name='" + e.target.name + "'][type='" + type + "']:checked"),
+            element.addEventListener("change", (e) => {
+                this.data[value] = [
+                    ...document.body.querySelectorAll("input[name='" + e.target.name + "'][type='" + type + "']:checked"),
                 ]
                     .map((e) => e.value)
                     .join(",");
             });
         }
-        else if (is_select) {
-            element[_addEventListener]("change", (e) => {
-                this[_data][value] = e.target[_value] || "";
-            });
+        else if (is_input || is_textarea || is_select) {
+            for (const name of is_select ? ["change"] : ["keyup", "change"]) {
+                element.addEventListener(name, (e) => {
+                    this.data[value] = e.target.value || "";
+                });
+            }
         }
-        else if (is_input || is_textarea) {
-            element[_addEventListener]("keyup", (e) => {
-                this[_data][value] = e.target[_value] || "";
-            });
-            element[_addEventListener]("change", (e) => {
-                this[_data][value] = e.target[_value] || "";
-            });
-        }
-        element[_removeAttribute](key);
+        element.removeAttribute(key);
     }
     // * 設置 `props` 屬性由 `:` || `q-` 開頭的 attributes
     #setAttribute(element, key, value, vdom) {
-        const keyCheck = key[_toLowerCase]();
-        const data_value = this.#getDataValue(value, vdom[_data]) == null ? value : this.#getDataValue(value, vdom[_data]);
-        const attr_html = (prop_html[keyCheck] || "")[_trim]();
-        const attr_css = (prop_css[keyCheck] || "")[_trim]();
+        const keyCheck = key.toLowerCase();
+        const data_value = this.#getDataValue(value, vdom.data) ?? value;
+        const attr_html = (prop_html[keyCheck] || "").trim();
         const camelKey = getCamelString(key);
-        if (element.nodeType !== 1) {
-            return;
-        }
-        if ((keyCheck === ":" + _lazyload || keyCheck === "q-" + _lazyload) && value[_trim]()[_length] > 0) {
+        if ((keyCheck === ":" + _lazyload || keyCheck === "q-" + _lazyload) && value.trim().length > 0) {
             if (this.#isInit) {
-                const effect = element[_getAttribute](":" + _effect) || element[_getAttribute]("q-" + _effect) || "";
+                const effect = element.getAttribute(":" + _effect) || element.getAttribute("q-" + _effect) || "";
                 element.src = effect === "circle" ? svgLoading : gifEmpty;
-                lazyloadObserver[_observe](element);
+                lazyloadObserver.observe(element);
             }
-            else if (element[_getAttribute](_lazyload) != null) {
+            else if (element.getAttribute(_lazyload) != null) {
                 element.src = svgLoading;
-                lazyloadObserver[_observe](element);
+                lazyloadObserver.observe(element);
             }
             else {
                 // * 不重複讀取
@@ -1729,138 +1810,91 @@ class QUI {
                 return;
             }
         }
-        if ((keyCheck === ":" + _html || keyCheck === "q-" + _html) && value[_trim]()[_length] > 0) {
-            element[_innerHTML] = data_value || value;
+        if ((keyCheck === ":" + _html || keyCheck === "q-" + _html) && value.trim().length > 0) {
+            element.innerHTML = data_value;
         }
         else if (keyCheck === tagFor || keyCheck in prop_if_else) {
         }
-        else if (keyCheck === ":src" && vdom.tag[_toLowerCase]() === "temp-svg" && value[_trim]()[_length] > 0) {
-            const new_value = this.#getDataValue(value, vdom[_data]) || value;
-            element[_setAttribute](_src, new_value);
-            svgObserver[_observe](element);
+        else if (keyCheck === ":src" && vdom.tag.toLowerCase() === "temp-svg" && value.trim().length > 0) {
+            element.setAttribute(_src, data_value);
+            svgObserver.observe(element);
         }
         else if (keyCheck in prop_html) {
             element[attr_html] = data_value;
         }
-        // ! 1.*.* 移除
-        else if (keyCheck in prop_css) {
-            element[_style][attr_css] = data_value;
+        else if (camelKey in element.style && !((key === ":" + _animation || key === "q-" + _animation) && /(fade-in|expand)/.test(value))) {
+            element.style[camelKey] = data_value;
         }
-        else if (camelKey in element[_style] &&
-            !((key === ":" + _animation || key === "q-" + _animation) && /(fade-in|expand)/[_test](value))) {
-            element[_style][camelKey] = data_value;
-        }
-        else if ((keyCheck === ":" + _hide || keyCheck === "q-" + _hide) &&
-            $Boolean($isNaN(+data_value) ? data_value : +data_value)) {
-            element[_style][_display] = "none";
+        else if ((keyCheck === ":" + _hide || keyCheck === "q-" + _hide) && Boolean(isNaN(+data_value) ? data_value : +data_value)) {
+            element.style.display = "none";
         }
         else {
-            element[_setAttribute](`${key[_replace](/^[\:q]\-?/, "")}`, data_value);
+            element.setAttribute(`${key.replace(/^[\:q]\-?/, "")}`, data_value);
         }
-        element[_removeAttribute](key);
-    }
-    // * 依據 `APPEND` 子元素 `props` 屬性渲染 attributes
-    #appendChild(vdomChild, elementChild) {
-        if (typeof vdomChild == "string") {
-            return;
-        }
-        for (const i in vdomChild.children.filter((e) => typeof e != "string")) {
-            if (elementChild == null) {
-                continue;
-            }
-            const vdomChildNest = vdomChild.children[+i];
-            const elementChildNest = elementChild.children[+i];
-            if (typeof vdomChildNest == "string") {
-                continue;
-            }
-            for (const [key, value] of $Object.entries(vdomChildNest[_props])) {
-                this.#patchProp(elementChildNest, key, value || "", vdomChildNest);
-            }
-            this.#appendChild(vdomChildNest, elementChildNest);
-        }
+        element.removeAttribute(key);
     }
     // * 從數據對象中獲取指定值，並根據不同格式進行處理
     #getDataValue(value, data) {
         // * 如果值為空，則返回
-        if (value[_trim]()[_length] < 1) {
+        if (value.trim().length < 1) {
             return;
         }
         // * 檢查是否為子字符串格式
-        const is_sub = regexText[_test](value);
+        const is_sub = regexText.test(value);
         let front = "";
         let tail = "";
         if (is_sub) {
             // * 解析子字符串格式
-            front = value[_split](regexText)[0] || "";
-            tail = value[_split](regexText)[4] || "";
-            value = value[_match](regexText)[1];
+            front = value.split(regexText)[0] || "";
+            tail = value.split(regexText)[4] || "";
+            value = value.match(regexText)[1];
         }
         // * 檢查是否為長度計算函式
-        const is_length = /^LENGTH\(.+\)/[_test](value);
+        const is_length = /^LENGTH\(.+\)/.test(value);
         if (is_length) {
-            value = value[_replace](/^LENGTH\(|\)$/g, "");
+            value = value.replace(/^LENGTH\(|\)$/g, "");
         }
         // * 檢查是否為計算函式
-        const is_calc = /^CALC\(.*\)$/[_test](value);
+        const is_calc = /^CALC\(.*\)$/.test(value);
         let operator = "";
         let num = 0;
         if (is_calc) {
             // * 解析計算函式
-            value = value[_replace](/^CALC\(|\)$/g, "");
-            const fit = value[_match](regexCalc);
+            value = value.replace(/^CALC\(|\)$/g, "");
+            const fit = value.match(regexCalc);
             value = fit[1];
             operator = fit[2];
             num = +fit[3] || 0;
         }
         // * 檢查是否為大寫或小寫轉換函式
-        const is_upper = /^UPPER\(.*\)$/[_test](value);
-        const is_lower = /^LOWER\(.*\)$/[_test](value);
+        const is_upper = /^UPPER\(.*\)$/.test(value);
+        const is_lower = /^LOWER\(.*\)$/.test(value);
         if (is_upper || is_lower) {
-            value = value[_replace](/^(UPPER|LOWER)\(|\)$/g, "");
+            value = value.replace(/^(UPPER|LOWER)\(|\)$/g, "");
         }
         // * 檢查是否為日期函式
-        const is_date = /^DATE\([\w\,\-\s\:]*\)$/[_test](value);
+        const is_date = /^DATE\([\w\,\-\s\:]*\)$/.test(value);
         let date_format = "";
         if (is_date) {
             // * 解析日期函式
-            value = value[_replace](/^DATE\(|\)$/g, "");
-            const fit = value[_match](/(\w+),\s*([^\n]+)/);
+            value = value.replace(/^DATE\(|\)$/g, "");
+            const fit = value.match(/(\w+),\s*([^\n]+)/);
             value = fit[1];
             date_format = fit[2];
         }
-        // * 從數據對象中獲取目標值
-        let keyAry = value[_split](/\./);
-        let targetObj = data || this[_data];
-        let targetKey = keyAry[0];
-        let targetVal = targetObj[targetKey];
-        keyAry[_shift]();
-        while (keyAry[_length] > 0) {
-            targetObj = targetVal || {};
-            targetKey = keyAry[0];
-            targetVal = targetObj[targetKey];
-            keyAry[_shift]();
-        }
-        // * 如果目標值為空，嘗試從內部 _data 中獲取
-        if (targetVal == null) {
-            keyAry = value[_split](/\./);
-            targetObj = this[_data];
-            targetKey = keyAry[0];
-            targetVal = targetObj[targetKey];
-            keyAry[_shift]();
-            while (keyAry[_length] > 0) {
-                targetObj = targetVal || {};
-                targetKey = keyAry[0];
-                targetVal = targetObj[targetKey];
-                keyAry[_shift]();
-            }
+        // * 從數據對象中獲取目標值，找不到再從內部 data 中獲取
+        const lookup = (source) => value.split(".").reduce((target, name) => target?.[name], source);
+        let targetVal = lookup(data || this.data);
+        if (targetVal == null && data != null && data !== this.data) {
+            targetVal = lookup(this.data);
         }
         // * 計算長度
         let len = "";
-        if (targetVal != null && targetVal instanceof Object && !$Array[_isArray](targetVal)) {
-            len = $String($Object[_keys](targetVal)[_length]);
+        if (targetVal != null && targetVal instanceof Object && !Array.isArray(targetVal)) {
+            len = String(Object.keys(targetVal).length);
         }
         else if (targetVal != null) {
-            len = targetVal[_length];
+            len = targetVal.length;
         }
         // * 根據不同格式處理並返回結果
         if (is_sub) {
@@ -1885,55 +1919,43 @@ class QUI {
             }
         }
         else if (is_upper) {
-            return targetVal[_toUpperCase]();
+            return targetVal.toUpperCase();
         }
         else if (is_lower) {
-            return targetVal[_toLowerCase]();
+            return targetVal.toLowerCase();
         }
         else if (is_date) {
             return dateFormat(+targetVal, date_format);
         }
         return targetVal;
     }
-    #getNodeByPath(root, path) {
-        let currentNode = root;
-        let childNodes = $Array
-            .from(currentNode.childNodes)
-            .filter((child) => child.nodeType === $Node[_ELEMENT_NODE] ||
-            (child.nodeType === $Node[_TEXT_NODE] && child[_textContent]?.trim() !== "")) || [];
-        for (const index of path) {
-            currentNode = childNodes[index];
-            if (currentNode == null) {
-                continue;
-            }
-            childNodes =
-                $Array
-                    .from(currentNode.childNodes)
-                    .filter((child) => child.nodeType === $Node[_ELEMENT_NODE] ||
-                    (child.nodeType === $Node[_TEXT_NODE] && child[_textContent]?.trim() !== "")) || [];
+    async fragment() {
+        if (this.element == null) {
+            console.error(error.conflict.notReady("fragment"));
+            return new DocumentFragment();
         }
-        return currentNode;
+        await this.#updateVdom(true);
+        let fragment = new DocumentFragment();
+        for (let e of [...this.element.childNodes]) {
+            if (e.nodeType === Node.TEXT_NODE) {
+                const textContent = String(e.nodeValue).trim();
+                fragment.appendChild(document.createTextNode(textContent));
+            }
+            else if (e.nodeType !== Node.COMMENT_NODE) {
+                fragment.appendChild(e.cloneNode(true));
+            }
+        }
+        return fragment;
     }
-    #createElement(vdom) {
-        const el = $document.createElement(vdom.tag);
-        if (vdom[_props]) {
-            for (const [key, value] of $Object.entries(vdom[_props])) {
-                if (key[_startsWith](":") || key[_startsWith]("q-") || key[_startsWith]("@") || key[_startsWith]("qe-")) {
-                }
-                else if (value !== undefined) {
-                    el[_setAttribute](key, value);
-                }
-            }
+    lang(lang) {
+        if (this.data.quickui_i18n == null) {
+            console.error(error.conflict.notReady("lang"));
+            return;
         }
-        for (const child of vdom[_children]) {
-            if (typeof child === "string") {
-                el[_appendChild]($document[_createTextNode](child));
-            }
-            else {
-                el[_appendChild](this.#createElement(child));
-            }
+        if (!Object.hasOwn(this.data.quickui_i18n, lang)) {
+            return;
         }
-        return el;
+        this.data.quickui_i18nLang = lang;
     }
 }
 window.QUI = QUI;
@@ -1960,7 +1982,7 @@ class vDOM {
             }
             // * 沒有重複，將 `<script>` 元素移動到 `<head>`
             if (!is_exist) {
-                $document[_head][_appendChild](element);
+                $document[_head].appendChild(element);
             }
             this[_tag] = _script;
         }
@@ -1981,9 +2003,6 @@ class vDOM {
         this.#updateChildrenBasedOnFor(this);
         this.#updateChildrenBasedOnIf(this);
         this.#updateVDOM(this);
-    }
-    getPatches(vdomOld) {
-        return this.#diff(vdomOld, this);
     }
     // * 依據 `:for` 屬性動態生成子節點
     #updateChildrenBasedOnFor(vdom) {
@@ -2236,18 +2255,26 @@ class vDOM {
                 index++;
                 continue;
             }
-            const valPath = child[_props][tagPath];
+            const valPath = child[_props][tagPath] || "";
             // * 如果 `data` 不存在
             // * └── 直接取值
-            const val = this.#getDataValue(valPath, vdom[_data]) || valPath;
+            const val = $String(this.#getDataValue(valPath, vdom[_data]) ?? valPath)[_trim]();
             delete child[_props][tagPath];
-            await fetch(val).then(async (r) => {
-                const text = await r.text();
-                const dom = createElement("div", text).cloneNode(true);
-                const vdomNew = new _a(dom);
-                vdom[_children][_splice](index, 1, ...vdomNew[_children]);
-                index += vdomNew[_children][_length] - 2;
-            });
+            if (val[_length] < 1) {
+                index++;
+                continue;
+            }
+            const response = await fetch(val).catch(() => null);
+            if (response?.ok !== true) {
+                console.error(response == null ? error.unavailable.pathFetch(val) : error.upstream.pathFetch(val, response.status));
+                vdom[_children][_splice](index, 1);
+                continue;
+            }
+            const text = await response.text();
+            const dom = createElement("div", text).cloneNode(true);
+            const vdomNew = new _a(dom);
+            vdom[_children][_splice](index, 1, ...vdomNew[_children]);
+            index += vdomNew[_children][_length] - 2;
             index++;
         }
         for (let e of vdom[_children]) {
@@ -2324,9 +2351,6 @@ class vDOM {
                 if (child[_data] == null) {
                     child[_data] = vdom[_data];
                 }
-                // if ($Object[_keys](child[_props] || {})[_length]) {
-                //     this.#setIf(vdom, index);
-                // };
             }
             index++;
         }
@@ -2435,138 +2459,6 @@ class vDOM {
             return dateFormat(+targetVal, date_format);
         }
         return targetVal;
-    }
-    // TODO 需重寫差異判斷，減少 DOM 操作
-    // * 比較新舊差異
-    #diff(vdomOld, vdomNew, path = []) {
-        // * 舊元素不存在 / 新元素存在
-        // * └── 新增元素
-        if (vdomOld == null && vdomNew) {
-            return [{ [_type]: patchAction.create, [_index]: path, [_vdom]: vdomNew }];
-        }
-        // * 舊元素存在 / 新元素不存在
-        // * └── 移除元素
-        else if (vdomOld && !vdomNew) {
-            return [{ [_type]: patchAction.remove, [_index]: path }];
-        }
-        // * 舊元素/ 新元素皆不存在
-        // * └── 不動作
-        else if (!vdomOld && !vdomNew) {
-            return [];
-        }
-        // * 舊元素/ 新元素皆存在，但 HTML 標籤不一致
-        // * └── 取代元素
-        else if (vdomOld.tag !== vdomNew.tag) {
-            return [{ [_type]: patchAction[_replace], [_index]: path, [_vdom]: vdomNew }];
-        }
-        const patches = [];
-        // * 比較屬性差異
-        patches[_push](...this.#diffProps(vdomOld, vdomNew, path));
-        // * 比較子元素差異
-        patches[_push](...this.#diffChildren(vdomOld, vdomNew, path));
-        return patches;
-    }
-    // * 比較屬性差異
-    #diffProps(vdomOld, vdomNew, path = []) {
-        if (vdomOld == null || typeof vdomOld == "string" || vdomNew == null || typeof vdomNew == "string") {
-            return [];
-        }
-        const ary = [];
-        const oldProps = vdomOld[_props] || {};
-        const oldPropsLength = $Object[_keys](oldProps)[_length];
-        const newProps = vdomNew[_props] || {};
-        const newPropsLength = $Object[_keys](newProps)[_length];
-        // * 更改屬性
-        if (newPropsLength > 0) {
-            for (let key in newProps) {
-                const value = newProps[key];
-                ary[_push]({
-                    [_type]: patchAction.prop,
-                    [_vdom]: vdomNew,
-                    key,
-                    value,
-                    [_index]: path,
-                });
-            }
-        }
-        // * 刪除屬性
-        if (oldPropsLength > 0) {
-            // * 新屬性不存在，移除全部屬性
-            if (newPropsLength < 1) {
-                for (let key in oldProps) {
-                    ary[_push]({
-                        [_type]: patchAction.prop,
-                        [_vdom]: vdomNew,
-                        key,
-                        [_value]: null,
-                        [_index]: path,
-                    });
-                }
-            }
-            for (let key in newProps) {
-                // * 新屬性存在，且不包含 key
-                if (newPropsLength > 0 && !(key in newProps)) {
-                    ary[_push]({
-                        [_type]: patchAction.prop,
-                        [_vdom]: vdomNew,
-                        key,
-                        [_value]: null,
-                        [_index]: path,
-                    });
-                }
-            }
-        }
-        return ary;
-    }
-    // * 比較子節點差異
-    #diffChildren(vdomOld, vdomNew, path = []) {
-        if (vdomOld == null || typeof vdomOld == "string" || vdomNew == null || typeof vdomNew == "string") {
-            return [];
-        }
-        const patches = [];
-        const oldChildren = $Array[_isArray](vdomOld[_children]) ? vdomOld[_children] : [];
-        const newChildren = $Array[_isArray](vdomNew[_children]) ? vdomNew[_children] : [];
-        const maxLength = $Math.max(oldChildren[_length], newChildren[_length]);
-        for (let i = 0; i < maxLength; i++) {
-            const oldChild = oldChildren[i];
-            const newChild = newChildren[i];
-            const currentPath = path.concat(i);
-            // * 新舊子節點皆為 `string`
-            if (typeof oldChild === "string" && typeof newChild === "string") {
-                // * 新舊子節點相同
-                // * └── 略過
-                if (oldChild === newChild) {
-                    continue;
-                }
-                // * 新舊子節點不相同
-                // * └── 覆蓋
-                patches[_push]({
-                    [_type]: patchAction.text,
-                    [_vdom]: vdomNew,
-                    [_value]: newChild,
-                    [_index]: currentPath,
-                });
-            }
-            // * 舊子節點不存在
-            else if (oldChild == null) {
-                // * 添加子節點
-                patches[_push]({
-                    [_type]: patchAction.append,
-                    [_vdom]: newChild,
-                    [_index]: currentPath,
-                });
-            }
-            // * 新子節點不存在
-            else if (newChild == null) {
-                // * 刪除子節點
-                patches[_push]({ [_type]: patchAction.remove, index: currentPath });
-            }
-            else {
-                // * 處理子節點差異
-                patches[_push](...this.#diff(oldChild, newChild, currentPath));
-            }
-        }
-        return patches;
     }
 }
 _a = vDOM;

@@ -1,5 +1,0 @@
-function printLog(type: "log" | "error", ...args: any[]) {
-  const dom = createElement(_script, `console.${type}.apply(void 0, ${$JSON[_stringify](args)});`) as Element;
-  $document[_body][_appendChild](dom);
-  dom[_remove]();
-}
