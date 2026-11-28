@@ -323,33 +323,6 @@ function getCamelString(text) {
     // 移除空格
     return camelCaseStr.replace(/\s+/g, "");
 }
-function getElement(text) {
-    if (text.startsWith("#")) {
-        return document.getElementById(text.substring(1));
-    }
-    else if (/[\.\[\]]/.test(text)) {
-        return document.querySelector(text);
-    }
-    return document.getElementById(text) || document.querySelector(text);
-}
-window.$ = getElement;
-function getElementAttributes(dom) {
-    return [...dom.attributes].reduce((acc, e) => {
-        acc[e.name] = e.value.trim();
-        return acc;
-    }, {});
-}
-let unique_id_map = new Map();
-function getUniqueID(length) {
-    const char = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-    const len = char.length;
-    let result = "";
-    do {
-        result = Array.from({ length }, (_) => char.charAt(Math.floor(Math.random() * len))).join("");
-    } while (unique_id_map.has(result));
-    unique_id_map.set(result, 1);
-    return result;
-}
 function getDataValue(value, data, root) {
     // * 如果值為空，則返回
     if (value.trim().length < 1) {
@@ -444,6 +417,33 @@ function getDataValue(value, data, root) {
         return dateFormat(+targetVal, date_format);
     }
     return targetVal;
+}
+function getElement(text) {
+    if (text.startsWith("#")) {
+        return document.getElementById(text.substring(1));
+    }
+    else if (/[\.\[\]]/.test(text)) {
+        return document.querySelector(text);
+    }
+    return document.getElementById(text) || document.querySelector(text);
+}
+window.$ = getElement;
+function getElementAttributes(dom) {
+    return [...dom.attributes].reduce((acc, e) => {
+        acc[e.name] = e.value.trim();
+        return acc;
+    }, {});
+}
+let unique_id_map = new Map();
+function getUniqueID(length) {
+    const char = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    const len = char.length;
+    let result = "";
+    do {
+        result = Array.from({ length }, (_) => char.charAt(Math.floor(Math.random() * len))).join("");
+    } while (unique_id_map.has(result));
+    unique_id_map.set(result, 1);
+    return result;
 }
 // * 渲染成 HTML
 function htmlParser(input) {
@@ -956,6 +956,8 @@ class QUI {
     data = {};
     event = {};
     #isInit = true;
+    // NOTE: QUI().lang() 取代 i18nLang，紀錄未初始化的語言
+    #pendingLang = null;
     #lifecycle = null;
     // NOTE: 需重新渲染的 key
     #bindingKeys = new Set();
@@ -996,6 +998,9 @@ class QUI {
     }
     async #init(config, rootElement, renderText) {
         const dic = await this.#i18nDic(config);
+        if (this.#pendingLang != null && Object.hasOwn(dic.quickui_i18n, this.#pendingLang)) {
+            dic.quickui_i18nLang = this.#pendingLang;
+        }
         this.element = rootElement;
         this.data =
             (config.once ?? false)
@@ -1072,8 +1077,6 @@ class QUI {
             // 若無效格式，設置為空記錄
             data.quickui_i18n = {};
         }
-        // 設置當前語言
-        data.quickui_i18nLang = config.i18nLang || "en";
         return data;
     }
     async #importPathTemplates(rootElement) {
@@ -1449,8 +1452,9 @@ class QUI {
     }
     #i18n(key) {
         let value = (this.data.quickui_i18n || {})[this.data.quickui_i18nLang];
+        // NOTE: 改為標記 i18n.xxx 方便辨認
         if (value == null) {
-            return key;
+            return "i18n." + key;
         }
         for (const segment of key.split(".")) {
             value = value[segment];
@@ -1458,7 +1462,8 @@ class QUI {
                 break;
             }
         }
-        return value !== undefined ? value : key;
+        // NOTE: 改為標記 i18n.xxx 方便辨認
+        return value !== undefined ? value : "i18n." + key;
     }
     // NOTE: :* 屬性替換
     #attrReplace(block) {
@@ -1680,7 +1685,7 @@ class QUI {
     }
     lang(lang) {
         if (this.data.quickui_i18n == null) {
-            console.error(error.conflict.notReady("lang"));
+            this.#pendingLang = lang;
             return;
         }
         if (!Object.hasOwn(this.data.quickui_i18n, lang)) {
@@ -1771,10 +1776,19 @@ class vDOM {
                 for (const childIndex in data) {
                     const child_data = JSON.parse(JSON.stringify(data[+childIndex]));
                     let new_child = structuredClone(child);
-                    new_child.data = JSON.parse(JSON.stringify({
-                        [val0]: child_data, // * value
-                        [val2]: data, // * array
-                    }));
+                    /**
+                     * NOTE:
+                     * <p :for="(val0, val1) in val2">
+                     *   <b :for="e in val0">{{ val1 }}-{{ e }}</b>
+                     * </p>
+                     **/
+                    new_child.data = {
+                        ...child.data,
+                        ...JSON.parse(JSON.stringify({
+                            [val0]: child_data, // * value
+                            [val2]: data, // * array
+                        })),
+                    };
                     if (val1 != null) {
                         new_child.data[val1] = +childIndex; // * index
                     }
@@ -1790,11 +1804,14 @@ class vDOM {
                 for (const key in data) {
                     const child_data = JSON.parse(JSON.stringify(data[key]));
                     let new_child = structuredClone(child);
-                    new_child.data = JSON.parse(JSON.stringify({
-                        [val0]: key, // * key
-                        [val1]: child_data, // * value
-                        [val2]: data, // * object
-                    }));
+                    new_child.data = {
+                        ...child.data,
+                        ...JSON.parse(JSON.stringify({
+                            [val0]: key, // * key
+                            [val1]: child_data, // * value
+                            [val2]: data, // * object
+                        })),
+                    };
                     children.push(new_child);
                 }
                 vdom.children.splice(index, 1, ...children);
@@ -1802,7 +1819,8 @@ class vDOM {
                 index += children.length;
             }
             else {
-                index++;
+                // * 來源不是陣列或物件（字串、null、不存在）=> 刪除子節點
+                vdom.children.splice(index, 1);
             }
         }
         // * 遞歸處理子節點
@@ -1918,11 +1936,12 @@ class vDOM {
                                 isFit = !Boolean(value);
                             }
                             else if (val1 == "empty") {
-                                isFit = String(value || "").length < 1;
+                                isFit = String(value ?? "").length < 1;
                             }
                             // 數值不為null -> 判斷是否符合
                             else {
-                                isFit = String(value || "") == String(val1);
+                                // NOTE: 避免 0 被轉成空字串
+                                isFit = String(value ?? "") == String(val1);
                             }
                         }
                         // 如果比較運算子為 `!=`
@@ -1938,11 +1957,12 @@ class vDOM {
                                 isFit = Boolean(value);
                             }
                             else if (val1 == "empty") {
-                                isFit = String(value || "").length > 0;
+                                isFit = String(value ?? "").length > 0;
                             }
                             // 如果數值不為 `null`，判斷是否不符合
                             else {
-                                isFit = String(value || "") != String(val1);
+                                /// NOTE: 避免 0 被轉成空字串
+                                isFit = String(value ?? "") != String(val1);
                             }
                         }
                         if (isFit) {

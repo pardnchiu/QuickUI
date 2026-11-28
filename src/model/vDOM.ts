@@ -101,12 +101,21 @@ class vDOM {
 
           let new_child = structuredClone(child);
 
-          new_child.data = JSON.parse(
-            JSON.stringify({
-              [val0]: child_data, // * value
-              [val2]: data, // * array
-            }),
-          );
+          /**
+           * NOTE:
+           * <p :for="(val0, val1) in val2">
+           *   <b :for="e in val0">{{ val1 }}-{{ e }}</b>
+           * </p>
+           **/
+          new_child.data = {
+            ...child.data,
+            ...JSON.parse(
+              JSON.stringify({
+                [val0]: child_data, // * value
+                [val2]: data, // * array
+              }),
+            ),
+          };
 
           if (val1 != null) {
             new_child.data[val1] = +childIndex; // * index
@@ -126,14 +135,16 @@ class vDOM {
           const child_data = JSON.parse(JSON.stringify(data[key]));
 
           let new_child = structuredClone(child);
-
-          new_child.data = JSON.parse(
-            JSON.stringify({
-              [val0]: key, // * key
-              [val1 as string]: child_data, // * value
-              [val2]: data, // * object
-            }),
-          );
+          new_child.data = {
+            ...child.data,
+            ...JSON.parse(
+              JSON.stringify({
+                [val0]: key, // * key
+                [val1 as string]: child_data, // * value
+                [val2]: data, // * object
+              }),
+            ),
+          };
 
           children.push(new_child);
         }
@@ -141,7 +152,8 @@ class vDOM {
         // * 調整索引以跳過新添加的子節點
         index += children.length;
       } else {
-        index++;
+        // * 來源不是陣列或物件（字串、null、不存在）=> 刪除子節點
+        vdom.children.splice(index, 1);
       }
     }
 
@@ -222,8 +234,7 @@ class vDOM {
           }
 
           // 取得目標節點的條件屬性值
-          const attr_value =
-            node_target.props[tagIf] || node_target.props[tagElseIf] || node_target.props[tagElif];
+          const attr_value = node_target.props[tagIf] || node_target.props[tagElseIf] || node_target.props[tagElif];
           const is_else = node_target.props[tagElse] != null;
 
           if (is_else) {
@@ -272,11 +283,12 @@ class vDOM {
               } else if (val1 == "false") {
                 isFit = !Boolean(value);
               } else if (val1 == "empty") {
-                isFit = String(value || "").length < 1;
+                isFit = String(value ?? "").length < 1;
               }
               // 數值不為null -> 判斷是否符合
               else {
-                isFit = String(value || "") == String(val1);
+                // NOTE: 避免 0 被轉成空字串
+                isFit = String(value ?? "") == String(val1);
               }
             }
             // 如果比較運算子為 `!=`
@@ -289,11 +301,12 @@ class vDOM {
               } else if (val1 == "false") {
                 isFit = Boolean(value);
               } else if (val1 == "empty") {
-                isFit = String(value || "").length > 0;
+                isFit = String(value ?? "").length > 0;
               }
               // 如果數值不為 `null`，判斷是否不符合
               else {
-                isFit = String(value || "") != String(val1);
+                /// NOTE: 避免 0 被轉成空字串
+                isFit = String(value ?? "") != String(val1);
               }
             }
 

@@ -4,6 +4,8 @@ class QUI {
   event: Record<string, Function> = {};
 
   #isInit: boolean = true;
+  // NOTE: QUI().lang() 取代 i18nLang，紀錄未初始化的語言
+  #pendingLang: string | null = null;
   #lifecycle: Lifecycle | null = null;
   // NOTE: 需重新渲染的 key
   #bindingKeys: Set<string> = new Set();
@@ -46,6 +48,9 @@ class QUI {
 
   async #init(config: Record<string, any>, rootElement: Element, renderText: string | null) {
     const dic = await this.#i18nDic(config);
+    if (this.#pendingLang != null && Object.hasOwn(dic.quickui_i18n, this.#pendingLang)) {
+      dic.quickui_i18nLang = this.#pendingLang;
+    }
 
     this.element = rootElement;
     this.data =
@@ -128,9 +133,6 @@ class QUI {
       // 若無效格式，設置為空記錄
       data.quickui_i18n = {};
     }
-
-    // 設置當前語言
-    data.quickui_i18nLang = config.i18nLang || "en";
 
     return data;
   }
@@ -549,8 +551,9 @@ class QUI {
 
   #i18n(key: string) {
     let value = (this.data.quickui_i18n || {})[this.data.quickui_i18nLang];
+    // NOTE: 改為標記 i18n.xxx 方便辨認
     if (value == null) {
-      return key;
+      return "i18n." + key;
     }
 
     for (const segment of key.split(".")) {
@@ -559,7 +562,8 @@ class QUI {
         break;
       }
     }
-    return value !== undefined ? value : key;
+    // NOTE: 改為標記 i18n.xxx 方便辨認
+    return value !== undefined ? value : "i18n." + key;
   }
 
   // NOTE: :* 屬性替換
@@ -789,7 +793,7 @@ class QUI {
 
   lang(lang: string) {
     if (this.data.quickui_i18n == null) {
-      console.error(error.conflict.notReady("lang"));
+      this.#pendingLang = lang;
       return;
     }
     if (!Object.hasOwn(this.data.quickui_i18n, lang)) {
