@@ -165,19 +165,17 @@ class QUI {
       }
 
       const value = target.getAttribute(tagPath) || "";
-      const url = String(this.#getDataValue(value, this.data) ?? value).trim();
+      const url = String(getDataValue(value, this.data, this.data) ?? value).trim();
       if (url.length < 1) {
         target.removeAttribute(tagPath);
         continue;
       }
 
-      const response = await fetch(url).catch(() => null);
-      if (response?.ok !== true) {
-        console.error(response == null ? error.unavailable.pathFetch(url) : error.upstream.pathFetch(url, response.status));
+      const text = await fetchPath(url);
+      if (text == null) {
         target.remove();
         continue;
       }
-      const text = await response.text();
       const box = document.createElement("div");
       box.innerHTML = text;
       target.replaceWith(...Array.from(box.childNodes));
@@ -250,10 +248,8 @@ class QUI {
         template.removeAttribute(tagFor);
         node.replaceWith(start, end);
 
-        const val2 = (valFor.match(regexForVal2) || [])[1] || "";
+        const { val0, val1, val2 } = parseFor(valFor);
         const itemBaseKeys = this.#baseKeysOf([template]);
-        const val0 = (valFor.match(regexForVal0) || [])[1] || "";
-        const val1 = (valFor.match(regexForVal1) || [])[1];
         itemBaseKeys.delete(val0);
         if (val1) {
           itemBaseKeys.delete(val1);
@@ -358,8 +354,7 @@ class QUI {
         append(key, directiveKeys);
       }
 
-      const val0 = (valFor.match(regexForVal0) || [])[1];
-      const val1 = (valFor.match(regexForVal1) || [])[1];
+      const { val0, val1 } = parseFor(valFor);
       loopKeys = new Set(directiveKeys);
       if (val0) {
         loopKeys.add(val0);
@@ -392,7 +387,7 @@ class QUI {
 
     // NOTE: :for
     if (tagName === tagFor) {
-      return [((tagVal.match(regexForVal2) || [])[1] || "").split(".")[0]];
+      return [parseFor(tagVal).val2.split(".")[0]];
     }
 
     // NOTE: :if/:else-if/:elif/:else
@@ -453,7 +448,7 @@ class QUI {
         }
       }
     }
-    await vdom.updateChildren();
+    await vdom.updateChildren((expr, data) => this.#resolveExpr(expr, data, root));
     return vdom.children.map((child) => (typeof child === "string" ? document.createTextNode(child) : this.#build(child)));
   }
 
@@ -483,7 +478,7 @@ class QUI {
 
   // * 計算 `:for` 新項目，內容未變的項目沿用既有節點，回傳套用函式
   async #planFor(block: Extract<QUIBindingBlock, { kind: "for" }>, root: Record<string, any>, force: boolean) {
-    const data = this.#getDataValue(block.val2, root);
+    const data = getDataValue(block.val2, root, root);
     const entries: [any, any][] = Array.isArray(data)
       ? data.map((item: any, index: number) => [index, item])
       : data != null && typeof data === "object"
@@ -548,6 +543,10 @@ class QUI {
     };
   }
 
+  #resolveExpr(expr: string, data: Record<string, any> | null, root: Record<string, any>) {
+    return expr.startsWith("i18n.") ? this.#i18n(expr.replace(regexI18nPrefix, "")) : getDataValue(expr, data, root);
+  }
+
   #i18n(key: string) {
     let value = (this.data.quickui_i18n || {})[this.data.quickui_i18nLang];
     if (value == null) {
@@ -573,7 +572,7 @@ class QUI {
       }
       const resolved = value.startsWith("i18n.")
         ? String(this.#i18n(value.replace(regexI18nPrefix, "")))
-        : JSON.stringify(this.#getDataValue(value, this.data) ?? value);
+        : JSON.stringify(getDataValue(value, this.data, this.data) ?? value);
       if (block.values[key] === resolved) {
         continue;
       }
@@ -584,18 +583,7 @@ class QUI {
 
   // NOTE: {{ }} 內容替換
   #textReplace(block: Extract<QUIBindingBlock, { kind: "text" }>) {
-    let value = block.template;
-    for (const item of block.template.match(new RegExp(regexText, "g")) || []) {
-      const fit = ((item.match(regexText) || [])[1] || "").trim();
-      if (fit.length < 1) {
-        continue;
-      }
-      const resolved = fit.startsWith("i18n.") ? this.#i18n(fit.replace(regexI18nPrefix, "")) : this.#getDataValue(fit, this.data);
-      if (resolved == null) {
-        continue;
-      }
-      value = value.replace(new RegExp("{{\\s*?" + fit.replace(regexEscape, "\\$1") + "\\s*?}}", "i"), () => String(resolved));
-    }
+    const value = replaceText(block.template, (expr) => this.#resolveExpr(expr, this.data, this.data));
     if (value !== block.value) {
       block.node.textContent = value;
       block.value = value;
@@ -682,7 +670,7 @@ class QUI {
     // * └── 設置 event
     if (key.startsWith(":@") || key.startsWith("@") || key.startsWith("qe-")) {
       if (!key.startsWith(":@")) {
-        const action = this.#getDataValue(processedValue, vdom.data) || processedValue;
+        const action = getDataValue(processedValue, vdom.data, this.data) || processedValue;
         (element as any)[key.replace(/^(\@|qe-)/, "on")] = this.event[action];
       }
       element.removeAttribute(key);
@@ -741,7 +729,8 @@ class QUI {
   // * 設置 `props` 屬性由 `:` || `q-` 開頭的 attributes
   #setAttribute(element: Element, key: string, value: string, vdom: Pick<vDOM, "tag" | "data">) {
     const keyCheck = key.toLowerCase();
-    const data_value = this.#getDataValue(value, vdom.data) ?? value;
+    const data_value = getDataValue(value, vdom.data, this.data) ?? value;
+    const attr_html = (propHtml[keyCheck] || "").trim();
     const camelKey = getCamelString(key);
 
     if ((keyCheck === ":lazyload" || keyCheck === "q-lazyload") && value.trim().length > 0) {
@@ -760,12 +749,12 @@ class QUI {
 
     if ((keyCheck === ":html" || keyCheck === "q-html") && value.trim().length > 0) {
       element.innerHTML = data_value;
-    } else if (keyCheck === tagFor || keyCheck in prop_if_else) {
+    } else if (keyCheck === tagFor || keyCheck in propIfElse) {
     } else if (keyCheck === ":src" && vdom.tag.toLowerCase() === "temp-svg" && value.trim().length > 0) {
       element.setAttribute("src", data_value);
       svgObserver.observe(element);
-    } else if (keyCheck === ":src") {
-      element.setAttribute("src", data_value);
+    } else if (keyCheck in propHtml) {
+      element.setAttribute(attr_html, data_value);
     } else if (camelKey in (element as HTMLElement).style) {
       ((element as HTMLElement).style as any)[camelKey] = data_value;
     } else if ((keyCheck === ":hide" || keyCheck === "q-hide") && Boolean(isNaN(+data_value) ? data_value : +data_value)) {
@@ -775,118 +764,6 @@ class QUI {
     }
 
     element.removeAttribute(key);
-  }
-
-  // * 從數據對象中獲取指定值，並根據不同格式進行處理
-  #getDataValue(value: string, data?: Record<string, any>) {
-    // * 如果值為空，則返回
-    if (value.trim().length < 1) {
-      return;
-    }
-
-    // * 檢查是否為子字符串格式
-    const is_sub = regexText.test(value);
-    let front = "";
-    let tail = "";
-
-    if (is_sub) {
-      // * 解析子字符串格式
-      front = value.split(regexText)[0] || "";
-      tail = value.split(regexText)[4] || "";
-      value = value.match(regexText)![1];
-    }
-
-    // * 檢查是否為長度計算函式
-    const is_length = regexLength.test(value);
-
-    if (is_length) {
-      value = value.replace(regexLengthWrap, "");
-    }
-
-    // * 檢查是否為計算函式
-    const is_calc = regexCalcFn.test(value);
-    let operator = "";
-    let num = 0;
-
-    if (is_calc) {
-      // * 解析計算函式
-      value = value.replace(regexCalcWrap, "");
-
-      const fit = value.match(regexCalc);
-
-      value = fit![1];
-      operator = fit![2];
-      num = +fit![3] || 0;
-    }
-
-    // * 檢查是否為大寫或小寫轉換函式
-    const is_upper = regexUpper.test(value);
-    const is_lower = regexLower.test(value);
-
-    if (is_upper || is_lower) {
-      value = value.replace(regexCaseWrap, "");
-    }
-
-    // * 檢查是否為日期函式
-    const is_date = regexDate.test(value);
-    let date_format = "";
-
-    if (is_date) {
-      // * 解析日期函式
-      value = value.replace(regexDateWrap, "");
-
-      const fit = value.match(regexDateArgs);
-      value = fit![1];
-      date_format = fit![2];
-    }
-
-    // * 從數據對象中獲取目標值，找不到再從內部 data 中獲取
-    const lookup = (source: Record<string, any>) => value.split(".").reduce((target: any, name: string) => target?.[name], source);
-    let targetVal = lookup(data || this.data);
-    if (targetVal == null && data != null && data !== this.data) {
-      targetVal = lookup(this.data);
-    }
-
-    // * 計算長度
-    let len = "";
-    if (targetVal != null && targetVal instanceof Object && !Array.isArray(targetVal)) {
-      len = String(Object.keys(targetVal).length);
-    } else if (targetVal != null) {
-      len = targetVal.length;
-    }
-
-    // * 根據不同格式處理並返回結果
-    if (is_sub) {
-      if (is_length) {
-        return front + len + tail;
-      } else if (is_calc) {
-        targetVal = calc(targetVal, operator, num);
-
-        if (targetVal == null) {
-          return;
-        }
-      }
-
-      return front + targetVal + tail;
-    }
-
-    if (is_length) {
-      return len;
-    } else if (is_calc) {
-      targetVal = calc(targetVal, operator, num);
-
-      if (targetVal == null) {
-        return;
-      }
-    } else if (is_upper) {
-      return targetVal.toUpperCase();
-    } else if (is_lower) {
-      return targetVal.toLowerCase();
-    } else if (is_date) {
-      return dateFormat(+targetVal, date_format);
-    }
-
-    return targetVal;
   }
 
   async fragment() {

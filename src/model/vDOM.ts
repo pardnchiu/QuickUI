@@ -3,6 +3,7 @@ class vDOM {
   props: Record<string, string> = {};
   children: (vDOM | string)[] = [];
   data: any = null;
+  #resolveExpr: QUIExprResolver = () => null;
 
   constructor(element: Element) {
     // * 檢查是否為 `<script>` 標籤
@@ -41,7 +42,8 @@ class vDOM {
     );
   }
 
-  async updateChildren() {
+  async updateChildren(resolveExpr: QUIExprResolver) {
+    this.#resolveExpr = resolveExpr;
     // * 渲染虛擬 DOM
     this.#updateChildrenBasedOnFor(this);
     this.#updateChildrenBasedOnIf(this);
@@ -66,7 +68,7 @@ class vDOM {
       const child = vdom.children[index];
 
       // * 子節點為文字 -> 略過
-      if (typeof child == "string" || child == null) {
+      if (typeof child == "string") {
         index++;
         continue;
       }
@@ -82,11 +84,9 @@ class vDOM {
       }
 
       const valFor = child.props[tagFor];
-      const val0 = (valFor.match(regexForVal0) || [])[1];
-      const val1 = (valFor.match(regexForVal1) || [])[1];
-      const val2 = (valFor.match(regexForVal2) || [])[1];
+      const { val0, val1, val2 } = parseFor(valFor);
 
-      let data = this.#getDataValue(val2, vdom.data);
+      let data = getDataValue(val2, vdom.data, this.data);
       let children = [];
 
       // * 移除屬性 `:for`
@@ -116,7 +116,7 @@ class vDOM {
         }
         vdom.children.splice(index, 1, ...children);
         // * 調整索引以跳過新添加的子節點
-        index += children.length - 2;
+        index += children.length;
       }
       // * data 存在且為 object
       else if (data != null && typeof data === "object") {
@@ -130,7 +130,7 @@ class vDOM {
           new_child.data = JSON.parse(
             JSON.stringify({
               [val0]: key, // * key
-              [val1]: child_data, // * value
+              [val1 as string]: child_data, // * value
               [val2]: data, // * object
             }),
           );
@@ -139,7 +139,7 @@ class vDOM {
         }
         vdom.children.splice(index, 1, ...children);
         // * 調整索引以跳過新添加的子節點
-        index += children.length - 2;
+        index += children.length;
       } else {
         index++;
       }
@@ -240,7 +240,7 @@ class vDOM {
             const val0 = attr_value.split(regexCompare)[0];
             const val1 = attr_value.split(regexCompare)[1];
             const compare = ((attr_value.match(regexCompare) || ([] as any))[0] || "").trim();
-            const value = this.#getDataValue(val0, node_target.data);
+            const value = getDataValue(val0, node_target.data, this.data);
 
             // 如果操作符不存在，直接判斷布林值
             if (val1 == null && compare.length < 1) {
@@ -350,7 +350,7 @@ class vDOM {
       const valPath = child.props[tagPath] || "";
       // * 如果 `data` 不存在
       // * └── 直接取值
-      const val = String(this.#getDataValue(valPath, vdom.data) ?? valPath).trim();
+      const val = String(getDataValue(valPath, vdom.data, this.data) ?? valPath).trim();
 
       delete child.props[tagPath];
 
@@ -359,41 +359,21 @@ class vDOM {
         continue;
       }
 
-      const response = await fetch(val).catch(() => null);
-      if (response?.ok !== true) {
-        console.error(response == null ? error.unavailable.pathFetch(val) : error.upstream.pathFetch(val, response.status));
+      const text = await fetchPath(val);
+      if (text == null) {
         vdom.children.splice(index, 1);
         continue;
       }
 
-      const text = await response.text();
-      const dom = (createElement("div", text) as Element).cloneNode(true);
+      const dom = createElement("div", text) as Element;
       const vdomNew = new vDOM(dom as Element);
 
       vdom.children.splice(index, 1, ...vdomNew.children);
-      index += vdomNew.children.length - 2;
-
-      index++;
     }
 
     for (let e of vdom.children) {
       await this.#updateChildrenBasedOnPath(e);
     }
-  }
-
-  // * 新增翻譯方法
-  translate(key: string) {
-    const lang = this.data.quickui_i18nLang;
-    if (!this.data.quickui_i18n[lang]) {
-      return key; // 如果沒有對應的語言資料，返回原始鍵值
-    }
-    const path = key.split(".");
-    let value = this.data.quickui_i18n[lang];
-    for (const segment of path) {
-      value = value[segment];
-      if (value === undefined) break;
-    }
-    return value !== undefined ? value : key; // 如果找不到對應值，返回原始鍵值
   }
 
   // * 取代內文 `{{ value }}`
@@ -409,63 +389,10 @@ class vDOM {
 
       // * 子節點為文字
       if (typeof child == "string") {
-        // * 先處理 i18n 替換
-        for (let item of child.match(new RegExp(regexText, "g")) || []) {
-          const val = vdom.children[index] || "";
-          const match = item.match(regexText) || [];
-
-          if (match.length < 1) {
-            continue;
-          }
-
-          const fit = match[1] || "";
-
-          // * 子節點不是 `string`
-          // * `data` 不存在
-          // * └── 略過
-          if (typeof val !== "string" || fit.length < 1) {
-            continue;
-          }
-
-          // 判斷是否為 i18n 屬性
-          if (fit.startsWith("i18n.")) {
-            const i18nKey = fit.replace(regexI18nPrefix, ""); // 提取鍵值
-            const translatedValue = this.translate(i18nKey); // 使用翻譯方法替換
-            vdom.children[index] = val.replace(
-              new RegExp("{{\\s*?" + fit.replace(regexEscape, "\\$1") + "\\s*?}}", "i"),
-              translatedValue,
-            );
-          }
-        }
-
-        for (let item of child.match(new RegExp(regexText, "g")) || []) {
-          const val = vdom.children[index] || "";
-          const match = item.match(regexText) || [];
-
-          // * 未符合 `{{ value }}` 項目
-          // * └── 略過
-          if (match.length < 1) {
-            continue;
-          }
-
-          const fit = match[1] || "";
-          const value = this.#getDataValue(fit, vdom.data);
-
-          // * 子節點不是 `string`
-          // * `data` 不存在
-          // * └── 略過
-          if (typeof val !== "string" || fit.length < 1 || value == null) {
-            continue;
-          }
-
-          vdom.children[index] = val.replace(
-            new RegExp("{{\\s*?" + fit.replace(regexEscape, "\\$1") + "\\s*?}}", "i"),
-            value,
-          );
-        }
+        vdom.children[index] = replaceText(child, (expr) => this.#resolveExpr(expr, vdom.data));
       }
       // * 子節點為 vDOM
-      else if (child != null) {
+      else {
         if (child.data == null) {
           child.data = vdom.data;
         }
@@ -477,126 +404,5 @@ class vDOM {
     for (let e of vdom.children) {
       this.#updateVDOM(e);
     }
-  }
-
-  #getDataValue(value: string, data?: Record<string, any>) {
-    if (value.trim().length < 1) {
-      return;
-    }
-
-    const is_sub = regexText.test(value);
-    let front = "";
-    let tail = "";
-
-    if (is_sub) {
-      front = value.split(regexText)[0] || "";
-      tail = value.split(regexText)[4] || "";
-      value = (value.match(regexText) as any)[1];
-    }
-
-    const is_length = regexLength.test(value);
-
-    if (is_length) {
-      value = value.replace(regexLengthWrap, "");
-    }
-
-    const is_calc = regexCalcFn.test(value);
-    let operator = "";
-    let num = 0;
-
-    if (is_calc) {
-      value = value.replace(regexCalcWrap, "");
-
-      const fit = value.match(regexCalc);
-
-      value = (fit as any)[1];
-      operator = (fit as any)[2];
-      num = +(fit as any)[3] || 0;
-    }
-
-    const is_upper = regexUpper.test(value);
-    const is_lower = regexLower.test(value);
-
-    if (is_upper || is_lower) {
-      value = value.replace(regexCaseWrap, "");
-    }
-
-    const is_date = regexDate.test(value);
-    let date_format = "";
-
-    if (is_date) {
-      value = value.replace(regexDateWrap, "");
-
-      const fit = value.match(regexDateArgs);
-      value = (fit as any)[1];
-      date_format = (fit as any)[2];
-    }
-
-    let keyAry = value.split(regexDot);
-    let targetObj = data || this.data;
-    let targetKey = keyAry[0];
-    let targetVal = targetObj[targetKey];
-    keyAry.shift();
-
-    while (keyAry.length > 0) {
-      targetObj = targetVal || {};
-      targetKey = keyAry[0];
-      targetVal = targetObj[targetKey];
-      keyAry.shift();
-    }
-
-    if (targetVal == null) {
-      keyAry = value.split(regexDot);
-      targetObj = this.data;
-      targetKey = keyAry[0];
-      targetVal = targetObj[targetKey];
-      keyAry.shift();
-
-      while (keyAry.length > 0) {
-        targetObj = targetVal || {};
-        targetKey = keyAry[0];
-        targetVal = targetObj[targetKey];
-        keyAry.shift();
-      }
-    }
-
-    let len = "";
-    if (targetVal != null && targetVal instanceof Object && !Array.isArray(targetVal)) {
-      len = String(Object.keys(targetVal).length);
-    } else if (targetVal != null) {
-      len = targetVal.length;
-    }
-
-    if (is_sub) {
-      if (is_length) {
-        return front + len + tail;
-      } else if (is_calc) {
-        targetVal = calc(targetVal, operator, num);
-
-        if (targetVal == null) {
-          return;
-        }
-      }
-
-      return front + targetVal + tail;
-    }
-
-    if (is_length) {
-      return len;
-    } else if (is_calc) {
-      targetVal = calc(targetVal, operator, num);
-
-      if (targetVal == null) {
-        return;
-      }
-    } else if (is_upper) {
-      return targetVal.toUpperCase();
-    } else if (is_lower) {
-      return targetVal.toLowerCase();
-    } else if (is_date) {
-      return dateFormat(+targetVal, date_format);
-    }
-
-    return targetVal;
   }
 }

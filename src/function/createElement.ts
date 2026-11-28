@@ -40,8 +40,6 @@ function createElement(tag = "", val0?: any, val1?: any) {
     } else {
       attribute_value = val0;
     }
-  } else if (val0 == null) {
-    return dom;
   }
 
   if (typeof attribute_value === "object" && attribute_value != null) {

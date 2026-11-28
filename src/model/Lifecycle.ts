@@ -58,8 +58,6 @@ class Lifecycle {
     // 計算渲染時間
     this.#renderSec = Date.now() - this.#startAt;
 
-    // console.log("render time:", this.#renderSec / 1000);
-
     // 執行渲染後的回調（如果存在）
     if (this.#renderedCallback == null) {
       return;
@@ -87,8 +85,6 @@ class Lifecycle {
 
       // 計算更新時間
       this.#renderSec = Date.now() - this.#startAt;
-
-      // console.log("update time:", this.#renderSec / 1000);
 
       // 執行更新後的回調（如果存在）
       if (this.#updatedCallback == null) {

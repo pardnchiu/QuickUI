@@ -20,8 +20,6 @@ function dateFormat(num: number, format: string = "yyyy/MM/DD (ddd) HH:mm:ss") {
     MM: ("0" + M).slice(-2),
     D: D,
     DD: ("0" + D).slice(-2),
-    d: d,
-    dd: ("0" + d).slice(-2),
     H: H,
     HH: ("0" + H).slice(-2),
     h: String(parseInt(H) % 12 || 12),
@@ -43,5 +41,5 @@ function dateFormat(num: number, format: string = "yyyy/MM/DD (ddd) HH:mm:ss") {
   map.ddd = dayMap[parseInt(d)].slice(0, 3);
   map.dddd = dayMap[parseInt(d)];
 
-  return format.replace(/YYYY|YY|Y|yyyy|yy|y|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|SSS|a|A|ddd|dddd/g, (e) => map[e]);
+  return format.replace(/YYYY|YY|Y|yyyy|yy|y|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|SSS|a|A|dddd|ddd/g, (e) => map[e]);
 }

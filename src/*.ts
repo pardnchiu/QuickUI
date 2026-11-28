@@ -19,7 +19,6 @@ const regexCalcFn = /^CALC\(.*\)$/;
 const regexNameChar = /[a-zA-Z0-9_-]/;
 const regexI18nPrefix = /^i18n\./;
 const regexSpace = /\s/;
-const regexDot = /\./;
 
 const tagPath = ":path";
 const tagFor = ":for";
@@ -28,14 +27,20 @@ const tagElseIf = ":else-if";
 const tagElif = ":elif";
 const tagElse = ":else";
 const tagModel = ":model";
-const tagHtml = ":html";
 const tagKey = ":key";
 
-const prop_if_else = {
+const propIfElse = {
   [tagIf]: null,
   [tagElseIf]: null,
   [tagElif]: null,
   [tagElse]: null,
+};
+
+const propHtml: Record<string, string> = {
+  ":id": "id",
+  ":src": "src",
+  ":alt": "alt",
+  ":href": "href",
 };
 
 const error = {
