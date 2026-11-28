@@ -1,7 +1,7 @@
 function removeEmptyTextNode(element: Element) {
-  return $Array[_from](element[_childNodes]).filter(
+  return Array.from(element.childNodes).filter(
     (e) =>
-      e[_nodeType] === $Node[_ELEMENT_NODE] ||
-      (e[_nodeType] === $Node[_TEXT_NODE] && e[_textContent] && e[_textContent][_trim]()[_length] > 0),
+      e.nodeType === Node.ELEMENT_NODE ||
+      (e.nodeType === Node.TEXT_NODE && e.textContent && e.textContent.trim().length > 0),
   );
 }

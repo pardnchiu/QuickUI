@@ -26,7 +26,7 @@ interface ElementValueModel {
 
 // * 渲染成 HTML
 function htmlParser(input: string): DocumentFragment {
-  const origin = input[_trim]();
+  const origin = input.trim();
   const result = parseToObject(origin);
   const element = parseToHTML(result);
   return element;
@@ -36,52 +36,52 @@ function parseToObject(input: string): (ElementModel | string)[] {
   const result: (ElementModel | string)[] = [];
   let i = 0;
 
-  while (i < input[_length]) {
+  while (i < input.length) {
     const htmlTag = parseTagWithIdAndClass(input, i);
-    const htmlTagExist = htmlTag != null && htmlTag && htmlTag?.tag[_length];
+    const htmlTagExist = htmlTag != null && htmlTag && htmlTag?.tag.length;
 
     if (htmlTagExist) {
-      i = htmlTag[_next];
+      i = htmlTag.next;
 
       let model: ElementModel = {
-        [_tag]: htmlTag[_tag],
-        [_id]: htmlTag[_id],
-        [_class]: htmlTag[_class],
-        [_attributes]: {},
+        tag: htmlTag.tag,
+        id: htmlTag.id,
+        class: htmlTag.class,
+        attributes: {},
       };
 
       if (!htmlTag.config || i >= input.length) {
-        result[_push](model);
+        result.push(model);
         continue;
       }
 
       if (input[i] === "\(") {
         const attribute = parseAttributes(input, i);
 
-        model[_attributes] = attribute[_value];
+        model.attributes = attribute.value;
 
-        i = attribute[_next];
+        i = attribute.next;
       }
 
       if (input[i] === "\[") {
         const children = parseChildren(input, i);
 
-        if (children[_value].length > 0) {
-          model[_children] = children[_value];
+        if (children.value.length > 0) {
+          model.children = children.value;
         }
 
-        i = children[_next];
+        i = children.next;
       }
 
-      result[_push](model);
+      result.push(model);
     }
 
     const text = parseQuotedString(input, i);
-    const textExist = text[_value] != null;
+    const textExist = text.value != null;
 
     if (textExist) {
-      result[_push](text[_value]);
-      i = text[_next];
+      result.push(text.value);
+      i = text.next;
     }
 
     i++;
@@ -92,9 +92,9 @@ function parseToObject(input: string): (ElementModel | string)[] {
 
 // 將解析後的物件結構轉換成 HTML 字串
 function parseToHTML(result: any): DocumentFragment {
-  const temp = createElement(_temp) as DocumentFragment;
+  const temp = createElement("temp") as DocumentFragment;
 
-  if (!$Array[_isArray](result)) {
+  if (!Array.isArray(result)) {
     return temp;
   }
 
@@ -104,23 +104,23 @@ function parseToHTML(result: any): DocumentFragment {
     }
 
     const tag =
-      e[_tag] + (e[_id] == null ? "" : "#" + e[_id]) + (e[_class] == null ? "" : "." + e[_class][_replace](/\s/g, "."));
-    const dom = typeof e === "string" ? $document[_createTextNode](e) : createElement(tag, e[_attributes] || {});
+      e.tag + (e.id == null ? "" : "#" + e.id) + (e.class == null ? "" : "." + e.class.replace(/\s/g, "."));
+    const dom = typeof e === "string" ? document.createTextNode(e) : createElement(tag, e.attributes || {});
 
     if (dom == null) {
       continue;
     }
 
     if (typeof e !== "string") {
-      dom.appendChild(parseToHTML(e[_children]));
+      dom.appendChild(parseToHTML(e.children));
       temp.appendChild(dom as Element);
     } else {
-      let elm = $document[_createElement]("section");
+      let elm = document.createElement("section");
       elm.innerHTML = e;
       for (let a of [...elm.childNodes]) {
         if (a.nodeType === Node.TEXT_NODE) {
           const textContent = String(a.nodeValue).trim();
-          const dom = $document[_createTextNode](textContent);
+          const dom = document.createTextNode(textContent);
           temp.appendChild(dom);
         } else {
           temp.appendChild(a);
@@ -144,34 +144,34 @@ function parseTagWithIdAndClass(input: string, startIndex: number): ElementTagMo
 
   if (input[i] === '"' || i >= input.length) {
     return {
-      [_tag]: tag[_trim](),
-      [_id]: id || null,
-      [_class]: className || null,
-      [_next]: i,
+      tag: tag.trim(),
+      id: id || null,
+      class: className || null,
+      next: i,
       config: false,
     };
   }
 
   while (i < input.length) {
-    if (/[\s\,]/[_test](input[i]) && !/\n/[_test](input[i])) {
+    if (/[\s\,]/.test(input[i]) && !/\n/.test(input[i])) {
       i++;
     }
 
     if (input[i] == null) {
       return {
-        [_tag]: tag[_trim](),
-        [_id]: id || null,
-        [_class]: className || null,
-        [_next]: i,
+        tag: tag.trim(),
+        id: id || null,
+        class: className || null,
+        next: i,
         config: false,
       };
-    } else if (/[a-zA-Z0-9\_\-]/[_test](input[i]) && !is_id && !is_class) {
+    } else if (regexNameChar.test(input[i]) && !is_id && !is_class) {
       tag += input[i];
       i++;
     } else if (input[i] === "#") {
       is_id = true;
       i++;
-    } else if (is_id && /[a-zA-Z0-9\_\-]/[_test](input[i])) {
+    } else if (is_id && regexNameChar.test(input[i])) {
       id += input[i];
       i++;
     } else if (input[i] === ".") {
@@ -182,23 +182,23 @@ function parseTagWithIdAndClass(input: string, startIndex: number): ElementTagMo
       let str = "";
       let j = i;
 
-      while (/[a-zA-Z0-9_-]/[_test](input[j])) {
+      while (regexNameChar.test(input[j])) {
         str += input[j];
         j++;
       }
 
       is_class = false;
 
-      classList[_push](str);
-      className = classList[_join](" ");
+      classList.push(str);
+      className = classList.join(" ");
 
       i = j;
-    } else if (/[\n\"\(\[]/[_test](input[i])) {
+    } else if (/[\n\"\(\[]/.test(input[i])) {
       return {
-        [_tag]: tag[_trim](),
-        [_id]: id || null,
-        [_class]: className || null,
-        [_next]: i,
+        tag: tag.trim(),
+        id: id || null,
+        class: className || null,
+        next: i,
         config: true,
       };
     } else {
@@ -207,10 +207,10 @@ function parseTagWithIdAndClass(input: string, startIndex: number): ElementTagMo
   }
 
   return {
-    [_tag]: tag[_trim](),
-    [_id]: id || null,
-    [_class]: className || null,
-    [_next]: i,
+    tag: tag.trim(),
+    id: id || null,
+    class: className || null,
+    next: i,
     config: false,
   };
 }
@@ -221,8 +221,8 @@ function parseQuotedString(input: string, startIndex: number): ElementValueModel
 
   if (input[i] !== '"') {
     return {
-      [_value]: result,
-      [_next]: i,
+      value: result,
+      next: i,
     };
   }
 
@@ -231,7 +231,7 @@ function parseQuotedString(input: string, startIndex: number): ElementValueModel
 
   while (i < input.length) {
     // * 略過空白
-    if (/\s/[_test](input[i])) {
+    if (regexSpace.test(input[i])) {
       i++;
     } else if (input[i] !== '"') {
       result += input[i];
@@ -245,8 +245,8 @@ function parseQuotedString(input: string, startIndex: number): ElementValueModel
   i++;
 
   return {
-    [_value]: result,
-    [_next]: i,
+    value: result,
+    next: i,
   };
 }
 
@@ -262,16 +262,16 @@ function parseAttributes(input: string, startIndex: number): any {
   // * 略過第一個 (
   i++;
 
-  while (i < input[_length]) {
+  while (i < input.length) {
     // * 略過空白
-    if (/[\s\:]/[_test](input[i])) {
+    if (/[\s\:]/.test(input[i])) {
       i++;
-    } else if (/\"/[_test](input[i])) {
+    } else if (/\"/.test(input[i])) {
       const result = parseQuotedString(input, i);
       record[key] = result.value;
       key = "";
-      i = result[_next];
-    } else if (/[A-Za-z0-9\-\_]/[_test](input[i])) {
+      i = result.next;
+    } else if (regexNameChar.test(input[i])) {
       key += input[i];
       i++;
     } else if (input[i] === "\)" && input[i - 1] !== "\\") {
@@ -284,13 +284,13 @@ function parseAttributes(input: string, startIndex: number): any {
   // * 略過最後一個 (
   i++;
 
-  if (/[\s]/[_test](input[i])) {
+  if (regexSpace.test(input[i])) {
     i++;
   }
 
   return {
-    [_value]: record,
-    [_next]: i,
+    value: record,
+    next: i,
   };
 }
 
@@ -301,15 +301,15 @@ function parseChildren(input: string, startIndex: number): ElementChildrenModel 
 
   if (input[i] !== "\[") {
     return {
-      [_value]: result,
-      [_next]: i + 1,
+      value: result,
+      next: i + 1,
     };
   }
 
   // * 略過第一個 (
   i++;
 
-  while (i < input[_length]) {
+  while (i < input.length) {
     const char = input[i];
     if (char === "[") {
       level++;
@@ -320,57 +320,57 @@ function parseChildren(input: string, startIndex: number): ElementChildrenModel 
       level--;
     }
     const htmlTag = parseTagWithIdAndClass(input, i);
-    const htmlTagExist = htmlTag != null && htmlTag && htmlTag?.tag[_length];
+    const htmlTagExist = htmlTag != null && htmlTag && htmlTag?.tag.length;
 
     if (htmlTagExist) {
-      i = htmlTag[_next];
+      i = htmlTag.next;
 
       let model: ElementModel = {
-        [_tag]: htmlTag[_tag],
-        [_id]: htmlTag[_id],
-        [_class]: htmlTag[_class],
-        [_attributes]: {},
+        tag: htmlTag.tag,
+        id: htmlTag.id,
+        class: htmlTag.class,
+        attributes: {},
       };
 
       if (!htmlTag.config || i >= input.length) {
-        result[_push](model);
+        result.push(model);
         continue;
       }
 
       if (input[i] === "\(") {
         const attribute = parseAttributes(input, i);
 
-        model[_attributes] = attribute[_value];
+        model.attributes = attribute.value;
 
-        i = attribute[_next];
+        i = attribute.next;
       }
 
       if (input[i] === "\[") {
         const children = parseChildren(input, i);
 
-        if (children[_value].length > 0) {
-          model[_children] = children[_value];
+        if (children.value.length > 0) {
+          model.children = children.value;
         }
 
-        i = children[_next];
+        i = children.next;
       }
 
-      result[_push](model);
+      result.push(model);
     }
 
     const text = parseQuotedString(input, i);
-    const textExist = text[_value] != null;
+    const textExist = text.value != null;
 
     if (textExist) {
-      result[_push](text[_value]);
-      i = text[_next];
+      result.push(text.value);
+      i = text.next;
     }
 
     i++;
   }
 
   return {
-    [_value]: result,
-    [_next]: i,
+    value: result,
+    next: i,
   };
 }

@@ -1,7 +1,7 @@
 {
   "name": "@pardnchiu/quickui",
-  "version": "0.6.22",
-  "description": "A vanilla JavaScript framework with virtual DOM diffing, data binding in plain HTML templates, and runtime i18n",
+  "version": "1.0.0",
+  "description": "A vanilla JavaScript framework with block-based rendering, data binding in plain HTML templates, and runtime i18n",
   "main": "dist/QuickUI.js",
   "module": "dist/QuickUI.esm.js",
   "types": "src/interface.ts",

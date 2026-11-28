@@ -1,4 +1,5 @@
 # QuickUI - 架構
+最後更新：2026-11-29
 
 > 返回 [README](./README.zh.md)
 
@@ -6,26 +7,21 @@
 
 ```mermaid
 graph TB
-    subgraph 輸入
-        A[id 指定的 DOM 元素]
-        B[render 函式簡寫字串]
-    end
-    B --> P[htmlParser]
-    A --> M[vDOM 模板模型]
-    P --> M
-    I[i18n 語系載入] --> D[Proxy 響應式資料]
-    D -->|變動| L[生命週期 update 300ms 防抖]
-    M --> V[vDOM 展開 for / if / path / 插值]
-    L --> V
-    V --> F[Diff 產生 Patch]
-    F -->|requestAnimationFrame| R[套用 Patch 至真實 DOM]
-    R --> E[事件 / model / 屬性綁定]
-    R --> O[懶載入 / SVG 監聽器]
+    A["既有 DOM 或 render 簡寫"] --> S["匯入 :path 並掃描綁定"]
+    S --> I["依頂層鍵索引區塊"]
+    P["Proxy 資料與語系"] --> L["排程並收集變動鍵"]
+    L --> Q["選取綁定並規劃更新"]
+    I --> Q
+    Q -->|for / if| V["vDOM 展開區塊模板"]
+    Q -->|text / attr| J["在動畫影格套用"]
+    V --> J
+    J --> D["真實 DOM"]
+    D --> O["圖片懶載入與 SVG 內嵌"]
 ```
 
 ## Module: 模板解析（htmlParser）
 
-將 `render` 回傳的簡寫字串（`tag#id.class(attr)[children]`）解析為元素樹，供 vDOM 建立模板模型。
+將 `render` 回傳的簡寫字串（`tag#id.class(attr)[children]`）解析為 `DocumentFragment`。QUI 插入這些節點後才掃描綁定區塊。
 
 ```mermaid
 graph LR
@@ -35,66 +31,39 @@ graph LR
         C --> D[遞迴解析子節點]
         D --> E[DocumentFragment]
     end
-    E --> F[vDOM 模板模型]
+    E --> F[QUI 掃描綁定]
 ```
 
 ## Module: vDOM
 
-以模板模型與資料產生新的虛擬樹，並與上一棵樹比對輸出 Patch。
+`vDOM` 使用複製的模板節點與資料快照展開指定的結構區塊，再由 QUI 將結果建成真實節點。
 
 ```mermaid
 graph TB
-    subgraph vDOM
-        A[updateChildren] --> B[展開 :for]
-        B --> C[篩選 :if / :else-if / :else]
-        C --> D[載入 temp :path 外部 HTML]
-        D --> E[再次展開 :for / :if]
-        E --> F["替換 {{ }} 與 i18n 文字"]
-        F --> G[getPatches]
-        G --> H[diff 節點]
-        H --> I[diffProps 屬性]
-        H --> J[diffChildren 子節點]
-    end
-    K[資料快照] --> A
-    I --> P[Patch 清單]
-    J --> P
-```
-
-```mermaid
-classDiagram
-    class Patch {
-        <<union>>
-        CREATE vdom index
-        APPEND vdom index
-        REPLACE vdom index
-        TEXT vdom value index
-        PROP vdom key value index
-        REMOVE index
-    }
+    A["複製模板並套用迴圈作用域"] --> B[updateChildren]
+    B --> C["展開 :for 並解析 :if"]
+    C --> D["透過 :path 讀取外部 HTML"]
+    D --> E["再次處理 :for 與 :if"]
+    E --> F["解析文字插值與 i18n"]
+    F --> G["QUI 建立節點並套用綁定"]
 ```
 
 ## Module: QUI 核心
 
-負責初始化、排程渲染、套用 Patch 與綁定互動行為。
+QUI 依頂層資料鍵索引 `for`、`if`、`text`、`attr` 區塊，並以註解錨點標記結構區塊。迴圈以 `:key`（或陣列索引、物件鍵）比對；項目快照相同且模板其他依賴未變時，沿用既有節點。條件區塊替換渲染結果，文字與屬性則就地更新。單一區塊渲染失敗時輸出 `[Internal]`，其餘區塊照常渲染。錯誤與 log 訊息以 `[標示] 目標: 原因` 格式直接透過 `console.*` 輸出。
 
 ```mermaid
 graph TB
-    subgraph QUI
-        A[constructor] --> B[geti18nData]
-        B --> C[createReactiveObject]
-        C --> D[Lifecycle]
-        D --> E[updateVdom]
-        E --> F[renderChange]
-        F --> G[applyPatch]
-        G --> G1[patchDoRemove 由深至淺]
-        G --> G2[patchDoCreate / Replace / Append]
-        G --> G3[patchProp]
-        G3 --> H1[addEventListener @ / qe-]
-        G3 --> H2[addInputListener :model]
-        G3 --> H3[setAttribute : / q-]
-    end
-    H3 --> S[lazyloadObserver / svgObserver]
-    U[lang / fragment] --> E
+    A["掃描根元素與子節點"] --> B["註冊區塊與依賴"]
+    B --> C[updateVdom]
+    K["變動鍵或全量渲染"] --> C
+    C --> D["比對迴圈識別碼與快照"]
+    C --> E["渲染受影響的條件分支"]
+    C --> F["解析變動的文字與屬性"]
+    D --> J[requestAnimationFrame]
+    E --> J
+    F --> J
+    J --> R["沿用、移動、替換或更新節點"]
 ```
 
 ## Module: 響應式資料
@@ -107,25 +76,25 @@ graph LR
         A[get] -->|值為物件| B[遞迴包 Proxy]
         C[set] -->|新舊值不同| D[callback]
     end
-    D --> E[Lifecycle.update]
+    D --> K["記錄頂層資料鍵"] --> E[Lifecycle.update]
 ```
 
 ## Module: 生命週期
 
-包裝渲染、更新、銷毀三種流程，提供前置中止與後置計時回呼。
+在渲染與更新前提供可中止的鉤子，在完成後回報耗時。`Lifecycle` 仍有內部銷毀流程，QUI 未公開呼叫入口。
 
 ```mermaid
 graph TB
     subgraph Lifecycle
-        A[render] --> A1[beforeRender] --> A2[執行渲染] --> A3[rendered 耗時秒數]
-        B[update] --> B0[清除計時器 300ms 防抖] --> B1[beforeUpdate] --> B2[執行更新] --> B3[updated 耗時秒數]
-        C[destroy] --> C1[beforeDestroy] --> C2[執行銷毀] --> C3[destroyed 耗時秒數]
+        A[render] --> A1[before_render] --> A2[執行渲染] --> A3[rendered 耗時秒數]
+        B[update] --> B0[重設計時器 延遲 0 ms] --> B1[before_update] --> B2[執行更新] --> B3[updated 耗時秒數]
+        C[destroy] --> C1[before_destroy] --> C2[執行銷毀] --> C3[destroyed 耗時秒數]
     end
 ```
 
 ## Module: 監聽器
 
-以 IntersectionObserver 延遲處理進入視窗的圖片與 SVG。
+以 IntersectionObserver 延遲處理進入視窗的圖片與 SVG。 QuickUI 不再注入舊版渲染效果或載入遮罩的樣式。
 
 ```mermaid
 graph TB
@@ -162,21 +131,27 @@ graph LR
 sequenceDiagram
     participant U as 使用者程式
     participant Q as QUI
-    participant P as Proxy 資料
     participant L as Lifecycle
     participant V as vDOM
     participant D as 真實 DOM
     U->>Q: new QUI(options)
-    Q->>Q: 載入 i18n
+    opt 初始化完成前呼叫 lang()
+        U->>Q: lang("xx")
+        Q->>Q: 排入語系，語系資料載入後套用
+    end
     Q->>L: render
-    L->>V: 建立新 vDOM 並 diff
-    V-->>Q: Patch 清單
-    Q->>D: requestAnimationFrame 套用 Patch
-    U->>P: app.data.x = y
-    P->>L: update（300ms 防抖）
-    L->>V: 重新建立 vDOM 並 diff
-    V-->>Q: Patch 清單
-    Q->>D: 套用差異
+    L->>Q: 匯入模板、索引綁定並渲染所有區塊
+    Q->>V: 展開結構區塊模板
+    V-->>Q: 展開後的模板樹
+    Q->>D: 在 requestAnimationFrame 套用
+    U->>Q: app.data.x = y
+    Q->>L: 記錄 x 並排程更新
+    L->>Q: 選取 x 所對應的區塊
+    opt 受影響的結構區塊需要新節點
+        Q->>V: 展開受影響的模板
+        V-->>Q: 展開後的模板樹
+    end
+    Q->>D: 在 requestAnimationFrame 套用選定更新
 ```
 
 ## 狀態機
@@ -186,12 +161,12 @@ stateDiagram-v2
     [*] --> 初始化: new QUI
     初始化 --> 渲染中: i18n 與資料就緒
     渲染中 --> 閒置: rendered
-    渲染中 --> 閒置: beforeRender 回傳 false
+    渲染中 --> 閒置: before_render 回傳 false
     閒置 --> 等待防抖: 資料變動
-    等待防抖 --> 等待防抖: 300ms 內再次變動
+    等待防抖 --> 等待防抖: 計時器執行前再次變動
     等待防抖 --> 更新中: 計時結束
     更新中 --> 閒置: updated
-    更新中 --> 閒置: beforeUpdate 回傳 false
+    更新中 --> 閒置: before_update 回傳 false
 ```
 
 ***
