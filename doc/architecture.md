@@ -1,4 +1,5 @@
 # QuickUI - Architecture
+Last updated: 2026-11-29
 
 > Back to [README](../README.md)
 
@@ -6,26 +7,21 @@
 
 ```mermaid
 graph TB
-    subgraph Input
-        A[DOM Element by id]
-        B[render Function Shorthand String]
-    end
-    B --> P[htmlParser]
-    A --> M[vDOM Template Model]
-    P --> M
-    I[i18n Locale Loading] --> D[Proxy Reactive Data]
-    D -->|Change| L[Lifecycle update 300ms Debounce]
-    M --> V[vDOM Expand for / if / path / Interpolation]
-    L --> V
-    V --> F[Diff to Patches]
-    F -->|requestAnimationFrame| R[Apply Patches to Real DOM]
-    R --> E[Event / model / Attribute Binding]
-    R --> O[Lazyload / SVG Listeners]
+    A["Existing DOM or render shorthand"] --> S["Import :path and scan bindings"]
+    S --> I["Index blocks by top-level key"]
+    P["Proxy data and locale"] --> L["Schedule and collect changed keys"]
+    L --> Q["Select bindings and plan updates"]
+    I --> Q
+    Q -->|for / if| V["vDOM expands block templates"]
+    Q -->|text / attr| J["Apply on animation frame"]
+    V --> J
+    J --> D["Real DOM"]
+    D --> O["Lazy images and inline SVG"]
 ```
 
 ## Module: Template Parser (htmlParser)
 
-Parses the shorthand string returned by `render` (`tag#id.class(attr)[children]`) into an element tree that vDOM uses as the template model.
+Parses the shorthand string returned by `render` (`tag#id.class(attr)[children]`) into a `DocumentFragment`. QUI mounts it before scanning for binding blocks.
 
 ```mermaid
 graph LR
@@ -35,66 +31,39 @@ graph LR
         C --> D[Recursively Parse Children]
         D --> E[DocumentFragment]
     end
-    E --> F[vDOM Template Model]
+    E --> F[QUI Binding Scan]
 ```
 
 ## Module: vDOM
 
-Builds a new virtual tree from the template model and data, then diffs it against the previous tree to emit patches.
+`vDOM` expands a selected structural block from cloned template nodes and a data snapshot. QUI then builds real nodes from the result.
 
 ```mermaid
 graph TB
-    subgraph vDOM
-        A[updateChildren] --> B[Expand :for]
-        B --> C[Filter :if / :else-if / :else]
-        C --> D[Load temp :path External HTML]
-        D --> E[Expand :for / :if Again]
-        E --> F["Replace {{ }} and i18n Text"]
-        F --> G[getPatches]
-        G --> H[diff Nodes]
-        H --> I[diffProps Attributes]
-        H --> J[diffChildren Children]
-    end
-    K[Data Snapshot] --> A
-    I --> P[Patch List]
-    J --> P
-```
-
-```mermaid
-classDiagram
-    class Patch {
-        <<union>>
-        CREATE vdom index
-        APPEND vdom index
-        REPLACE vdom index
-        TEXT vdom value index
-        PROP vdom key value index
-        REMOVE index
-    }
+    A["Clone templates and apply loop scope"] --> B[updateChildren]
+    B --> C["Expand :for and resolve :if"]
+    C --> D["Fetch external HTML via :path"]
+    D --> E["Run :for and :if again"]
+    E --> F["Resolve text interpolation and i18n"]
+    F --> G["QUI builds nodes and applies bindings"]
 ```
 
 ## Module: QUI Core
 
-Handles initialization, render scheduling, patch application, and interaction binding.
+QUI indexes `for`, `if`, `text`, and `attr` blocks by top-level data keys. Comment anchors mark structural blocks. A loop matches by `:key` (or by array index or object key) and reuses nodes when the item snapshot still matches and other template dependencies have not changed. Conditional blocks replace their rendered nodes; text and attributes update in place. A block that fails to render logs `[Internal]` while the other blocks still render. Errors and logs are printed directly through `console.*` in the `[Label] target: reason` format.
 
 ```mermaid
 graph TB
-    subgraph QUI
-        A[constructor] --> B[geti18nData]
-        B --> C[createReactiveObject]
-        C --> D[Lifecycle]
-        D --> E[updateVdom]
-        E --> F[renderChange]
-        F --> G[applyPatch]
-        G --> G1[patchDoRemove Deepest First]
-        G --> G2[patchDoCreate / Replace / Append]
-        G --> G3[patchProp]
-        G3 --> H1[addEventListener @ / qe-]
-        G3 --> H2[addInputListener :model]
-        G3 --> H3[setAttribute : / q-]
-    end
-    H3 --> S[lazyloadObserver / svgObserver]
-    U[lang / fragment] --> E
+    A["Scan root and children"] --> B["Register blocks and dependencies"]
+    B --> C[updateVdom]
+    K["Changed keys or full render"] --> C
+    C --> D["Match loop keys and compare snapshots"]
+    C --> E["Render affected conditional branches"]
+    C --> F["Resolve changed text and attributes"]
+    D --> J[requestAnimationFrame]
+    E --> J
+    F --> J
+    J --> R["Reuse, move, replace or update nodes"]
 ```
 
 ## Module: Reactive Data
@@ -107,25 +76,25 @@ graph LR
         A[get] -->|Value Is Object| B[Wrap in Proxy Recursively]
         C[set] -->|Old and New Differ| D[callback]
     end
-    D --> E[Lifecycle.update]
+    D --> K["Record top-level data key"] --> E[Lifecycle.update]
 ```
 
 ## Module: Lifecycle
 
-Wraps the render, update, and destroy flows with abortable pre-hooks and timed post-hooks.
+Wraps rendering and updates with abortable pre-hooks and timed post-hooks. `Lifecycle` also implements an internal destroy flow, but QUI does not expose it.
 
 ```mermaid
 graph TB
     subgraph Lifecycle
-        A[render] --> A1[beforeRender] --> A2[Run Render] --> A3[rendered Elapsed Seconds]
-        B[update] --> B0[Clear Timer 300ms Debounce] --> B1[beforeUpdate] --> B2[Run Update] --> B3[updated Elapsed Seconds]
-        C[destroy] --> C1[beforeDestroy] --> C2[Run Destroy] --> C3[destroyed Elapsed Seconds]
+        A[render] --> A1[before_render] --> A2[Run Render] --> A3[rendered Elapsed Seconds]
+        B[update] --> B0[Reset Timer with 0 ms Delay] --> B1[before_update] --> B2[Run Update] --> B3[updated Elapsed Seconds]
+        C[destroy] --> C1[before_destroy] --> C2[Run Destroy] --> C3[destroyed Elapsed Seconds]
     end
 ```
 
 ## Module: Listeners
 
-Uses IntersectionObserver to defer images and SVGs until they enter the viewport.
+Uses IntersectionObserver to defer images and SVGs until they enter the viewport. QuickUI no longer injects styles for the legacy render effects or loading masks.
 
 ```mermaid
 graph TB
@@ -162,21 +131,27 @@ graph LR
 sequenceDiagram
     participant U as User Code
     participant Q as QUI
-    participant P as Proxy Data
     participant L as Lifecycle
     participant V as vDOM
     participant D as Real DOM
     U->>Q: new QUI(options)
-    Q->>Q: Load i18n
+    opt lang() called before initialization
+        U->>Q: lang("xx")
+        Q->>Q: Queue locale, apply after dictionaries load
+    end
     Q->>L: render
-    L->>V: Build new vDOM and diff
-    V-->>Q: Patch list
-    Q->>D: Apply patches on requestAnimationFrame
-    U->>P: app.data.x = y
-    P->>L: update (300ms debounce)
-    L->>V: Rebuild vDOM and diff
-    V-->>Q: Patch list
-    Q->>D: Apply differences
+    L->>Q: Import templates, index bindings, and render all blocks
+    Q->>V: Expand structural block templates
+    V-->>Q: Expanded template tree
+    Q->>D: Apply on requestAnimationFrame
+    U->>Q: app.data.x = y
+    Q->>L: Record x and schedule update
+    L->>Q: Select blocks indexed by x
+    opt Affected structural blocks need new nodes
+        Q->>V: Expand affected templates
+        V-->>Q: Expanded template tree
+    end
+    Q->>D: Apply selected updates on requestAnimationFrame
 ```
 
 ## State Machine
@@ -186,12 +161,12 @@ stateDiagram-v2
     [*] --> Initializing: new QUI
     Initializing --> Rendering: i18n and data ready
     Rendering --> Idle: rendered
-    Rendering --> Idle: beforeRender returns false
+    Rendering --> Idle: before_render returns false
     Idle --> Debouncing: data change
-    Debouncing --> Debouncing: change within 300ms
+    Debouncing --> Debouncing: change before timer fires
     Debouncing --> Updating: timer fires
     Updating --> Idle: updated
-    Updating --> Idle: beforeUpdate returns false
+    Updating --> Idle: before_update returns false
 ```
 
 ***
