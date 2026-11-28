@@ -14,10 +14,6 @@ class QUI {
   // NOTE: 與 key 相關的區塊
   #bindingBlocksMap: Map<string, Set<QUIBindingBlock>> = new Map();
 
-  get body() {
-    return this.element;
-  }
-
   constructor(config: Record<string, any>) {
     const id = String(config.id || "").trim();
     const renderText = typeof config.render == "function" ? config.render() : null;

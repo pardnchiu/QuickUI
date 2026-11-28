@@ -965,9 +965,6 @@ class QUI {
     #bindingBlocks = new Set();
     // NOTE: 與 key 相關的區塊
     #bindingBlocksMap = new Map();
-    get body() {
-        return this.element;
-    }
     constructor(config) {
         const id = String(config.id || "").trim();
         const renderText = typeof config.render == "function" ? config.render() : null;
