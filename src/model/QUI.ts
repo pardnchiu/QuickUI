@@ -572,7 +572,7 @@ class QUI {
         continue;
       }
       const resolved = value.startsWith("i18n.")
-        ? String(this.#i18n(value.replace(/^i18n\./, "")))
+        ? String(this.#i18n(value.replace(regexI18nPrefix, "")))
         : JSON.stringify(this.#getDataValue(value, this.data) ?? value);
       if (block.values[key] === resolved) {
         continue;
@@ -590,11 +590,11 @@ class QUI {
       if (fit.length < 1) {
         continue;
       }
-      const resolved = fit.startsWith("i18n.") ? this.#i18n(fit.replace(/^i18n\./, "")) : this.#getDataValue(fit, this.data);
+      const resolved = fit.startsWith("i18n.") ? this.#i18n(fit.replace(regexI18nPrefix, "")) : this.#getDataValue(fit, this.data);
       if (resolved == null) {
         continue;
       }
-      value = value.replace(new RegExp("{{\\s*?" + fit.replace(/(\?|\.|\+|\*|\\|\%|\-|\(|\))/g, "\\$1") + "\\s*?}}", "i"), () => String(resolved));
+      value = value.replace(new RegExp("{{\\s*?" + fit.replace(regexEscape, "\\$1") + "\\s*?}}", "i"), () => String(resolved));
     }
     if (value !== block.value) {
       block.node.textContent = value;
@@ -660,27 +660,6 @@ class QUI {
         console.error(error.internal.renderBlock(kind), err);
       }
     }
-    this.#renderEffects();
-  }
-
-  // * 處理顯示與展開效果
-  #renderEffects() {
-    const dom = this.element as HTMLElement;
-
-    dom.classList.add(_show);
-
-    if (dom.getAttribute(_effect) == "expand") {
-      dom.style.minHeight = dom.scrollHeight + "px";
-    }
-
-    setTimeout(() => {
-      dom.removeAttribute(_effect);
-      dom.removeAttribute(_mask);
-      dom.classList.remove("fade-in");
-      dom.classList.remove("loading-block");
-      dom.classList.remove("expand");
-      dom.classList.remove("show");
-    }, 300);
   }
 
   // * 依據 `props` 屬性渲染 attributes
@@ -688,7 +667,7 @@ class QUI {
     let processedValue = value;
 
     if (value.startsWith("i18n.")) {
-      const i18nKey = value.replace(/^i18n\./, "");
+      const i18nKey = value.replace(regexI18nPrefix, "");
       const currentLang = this.data.quickui_i18nLang;
       const translations = this.data.quickui_i18n[currentLang];
 
@@ -763,15 +742,13 @@ class QUI {
   #setAttribute(element: Element, key: string, value: string, vdom: Pick<vDOM, "tag" | "data">) {
     const keyCheck = key.toLowerCase();
     const data_value = this.#getDataValue(value, vdom.data) ?? value;
-    const attr_html = (prop_html[keyCheck] || "").trim();
     const camelKey = getCamelString(key);
 
-    if ((keyCheck === ":" + _lazyload || keyCheck === "q-" + _lazyload) && value.trim().length > 0) {
+    if ((keyCheck === ":lazyload" || keyCheck === "q-lazyload") && value.trim().length > 0) {
       if (this.#isInit) {
-        const effect = element.getAttribute(":" + _effect) || element.getAttribute("q-" + _effect) || "";
-        (element as HTMLImageElement).src = effect === "circle" ? svgLoading : gifEmpty;
+        (element as HTMLImageElement).src = gifEmpty;
         lazyloadObserver.observe(element);
-      } else if (element.getAttribute(_lazyload) != null) {
+      } else if (element.getAttribute("lazyload") != null) {
         (element as HTMLImageElement).src = svgLoading;
         lazyloadObserver.observe(element);
       } else {
@@ -781,17 +758,17 @@ class QUI {
       }
     }
 
-    if ((keyCheck === ":" + _html || keyCheck === "q-" + _html) && value.trim().length > 0) {
+    if ((keyCheck === ":html" || keyCheck === "q-html") && value.trim().length > 0) {
       element.innerHTML = data_value;
     } else if (keyCheck === tagFor || keyCheck in prop_if_else) {
     } else if (keyCheck === ":src" && vdom.tag.toLowerCase() === "temp-svg" && value.trim().length > 0) {
-      element.setAttribute(_src, data_value);
+      element.setAttribute("src", data_value);
       svgObserver.observe(element);
-    } else if (keyCheck in prop_html) {
-      (element as any)[attr_html] = data_value;
-    } else if (camelKey in (element as HTMLElement).style && !((key === ":" + _animation || key === "q-" + _animation) && /(fade-in|expand)/.test(value))) {
+    } else if (keyCheck === ":src") {
+      element.setAttribute("src", data_value);
+    } else if (camelKey in (element as HTMLElement).style) {
       ((element as HTMLElement).style as any)[camelKey] = data_value;
-    } else if ((keyCheck === ":" + _hide || keyCheck === "q-" + _hide) && Boolean(isNaN(+data_value) ? data_value : +data_value)) {
+    } else if ((keyCheck === ":hide" || keyCheck === "q-hide") && Boolean(isNaN(+data_value) ? data_value : +data_value)) {
       (element as HTMLElement).style.display = "none";
     } else {
       element.setAttribute(`${key.replace(/^[\:q]\-?/, "")}`, data_value);
@@ -820,20 +797,20 @@ class QUI {
     }
 
     // * 檢查是否為長度計算函式
-    const is_length = /^LENGTH\(.+\)/.test(value);
+    const is_length = regexLength.test(value);
 
     if (is_length) {
-      value = value.replace(/^LENGTH\(|\)$/g, "");
+      value = value.replace(regexLengthWrap, "");
     }
 
     // * 檢查是否為計算函式
-    const is_calc = /^CALC\(.*\)$/.test(value);
+    const is_calc = regexCalcFn.test(value);
     let operator = "";
     let num = 0;
 
     if (is_calc) {
       // * 解析計算函式
-      value = value.replace(/^CALC\(|\)$/g, "");
+      value = value.replace(regexCalcWrap, "");
 
       const fit = value.match(regexCalc);
 
@@ -843,22 +820,22 @@ class QUI {
     }
 
     // * 檢查是否為大寫或小寫轉換函式
-    const is_upper = /^UPPER\(.*\)$/.test(value);
-    const is_lower = /^LOWER\(.*\)$/.test(value);
+    const is_upper = regexUpper.test(value);
+    const is_lower = regexLower.test(value);
 
     if (is_upper || is_lower) {
-      value = value.replace(/^(UPPER|LOWER)\(|\)$/g, "");
+      value = value.replace(regexCaseWrap, "");
     }
 
     // * 檢查是否為日期函式
-    const is_date = /^DATE\([\w\,\-\s\:]*\)$/.test(value);
+    const is_date = regexDate.test(value);
     let date_format = "";
 
     if (is_date) {
       // * 解析日期函式
-      value = value.replace(/^DATE\(|\)$/g, "");
+      value = value.replace(regexDateWrap, "");
 
-      const fit = value.match(/(\w+),\s*([^\n]+)/);
+      const fit = value.match(regexDateArgs);
       value = fit![1];
       date_format = fit![2];
     }

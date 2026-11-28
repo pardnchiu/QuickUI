@@ -32,7 +32,7 @@ class Lifecycle {
 
   // 執行前置動作
   async #beforeAction(cb: any) {
-    return new $Promise((res, _) => {
+    return new Promise((res, _) => {
       res(cb() === false ? false : true);
     });
   }
@@ -45,7 +45,7 @@ class Lifecycle {
   // 渲染方法
   async render(cb: () => Promise<any>) {
     // 記錄開始時間
-    this.#startAt = $Date.now();
+    this.#startAt = Date.now();
 
     // 執行渲染前的回調（如果存在）
     if (this.#beforeRenderCallback != null && (await this.#beforeAction(this.#beforeRenderCallback)) === false) {
@@ -56,7 +56,7 @@ class Lifecycle {
     await cb();
 
     // 計算渲染時間
-    this.#renderSec = $Date[_now]() - this.#startAt;
+    this.#renderSec = Date.now() - this.#startAt;
 
     // console.log("render time:", this.#renderSec / 1000);
 
@@ -73,9 +73,9 @@ class Lifecycle {
     // 清除之前的更新計時器
     clearTimeout(this.#updateTimer);
 
-    this.#updateTimer = $setTimeout(async () => {
+    this.#updateTimer = setTimeout(async () => {
       // 記錄開始時間
-      this.#startAt = $Date.now();
+      this.#startAt = Date.now();
 
       // 執行更新前的回調（如果存在）
       if (this.#beforeUpdateCallback != null && (await this.#beforeAction(this.#beforeUpdateCallback)) === false) {
@@ -86,7 +86,7 @@ class Lifecycle {
       await cb();
 
       // 計算更新時間
-      this.#renderSec = $Date[_now]() - this.#startAt;
+      this.#renderSec = Date.now() - this.#startAt;
 
       // console.log("update time:", this.#renderSec / 1000);
 
@@ -102,7 +102,7 @@ class Lifecycle {
   // 銷毀方法
   async destroy(cb: () => Promise<any>) {
     // 記錄開始時間
-    this.#startAt = $Date.now();
+    this.#startAt = Date.now();
 
     // 執行銷毀前的回調（如果存在）
     if (this.#beforeDestroyCallback != null && (await this.#beforeAction(this.#beforeDestroyCallback)) === false) {
@@ -113,7 +113,7 @@ class Lifecycle {
     await cb();
 
     // 計算銷毀時間
-    this.#renderSec = $Date[_now]() - this.#startAt;
+    this.#renderSec = Date.now() - this.#startAt;
 
     // console.log("destroy time:", this.#renderSec / 1000);
 

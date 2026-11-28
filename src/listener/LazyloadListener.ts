@@ -6,7 +6,7 @@ function setLazyloadListener() {
     return;
   }
 
-  lazyloadObserver = new $IntersectionObserver((entries, _) => {
+  lazyloadObserver = new IntersectionObserver((entries, _) => {
     const toLoad: { dom: HTMLImageElement; src: string }[] = [];
 
     for (let e of entries) {
@@ -16,10 +16,10 @@ function setLazyloadListener() {
         continue;
       }
 
-      lazyloadObserver[_unobserve](dom);
+      lazyloadObserver.unobserve(dom);
 
-      const src = (dom[_getAttribute](_lazyload) || "")[_trim]();
-      if (src[_length] > 0) {
+      const src = (dom.getAttribute("lazyload") || "").trim();
+      if (src.length > 0) {
         toLoad.push({ dom, src });
       }
     }
@@ -29,18 +29,17 @@ function setLazyloadListener() {
       toLoad.map(({ dom, src }) =>
         check200(src, true)
           .then((res: any) => {
-            dom[_src] = res[_src];
+            dom.src = res.src;
           })
           .catch((err) => {
             if ((err instanceof TypeError && err.message.includes("Load failed")) || err instanceof Event) {
-              dom[_src] = src;
+              dom.src = src;
             } else {
-              dom[_src] = "https://cdn.jsdelivr.net/gh/pardnchiu/PDRenderKit@latest/static/image/404.svg";
+              dom.src = "https://cdn.jsdelivr.net/gh/pardnchiu/PDRenderKit@latest/static/image/404.svg";
             }
           })
           .finally(() => {
-            dom[_removeAttribute](_lazyload);
-            dom[_removeAttribute](_effect);
+            dom.removeAttribute("lazyload");
           }),
       ),
     );
@@ -48,7 +47,7 @@ function setLazyloadListener() {
 
   const images = document.body.querySelectorAll("img[lazyload]:not([lazyload=''])");
 
-  for (let e of $Array[_from](images)) {
-    lazyloadObserver[_observe](e);
+  for (let e of Array.from(images)) {
+    lazyloadObserver.observe(e);
   }
 }

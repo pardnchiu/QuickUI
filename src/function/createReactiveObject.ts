@@ -6,8 +6,8 @@ function createReactiveObject(
   // 遞迴代理巢狀物件
   return new Proxy(obj, {
     get(target, property, receiver) {
-      const value = Reflect[_get](target, property, receiver);
-      const newPath = path ? `${path}.${property[_toString]()}` : property[_toString]();
+      const value = Reflect.get(target, property, receiver);
+      const newPath = path ? `${path}.${property.toString()}` : property.toString();
 
       // 如果屬性是物件，遞迴代理，讓子項目也能偵測變化
       if (typeof value === "object" && value !== null) {
@@ -17,8 +17,8 @@ function createReactiveObject(
     },
     set(target, property, newValue, receiver) {
       const oldValue = target[property];
-      const result = Reflect[_set](target, property, newValue, receiver);
-      const newPath = path ? `${path}.${property[_toString]()}` : property[_toString]();
+      const result = Reflect.set(target, property, newValue, receiver);
+      const newPath = path ? `${path}.${property.toString()}` : property.toString();
 
       // 如果新值不同於舊值，則觸發回調
       if (oldValue !== newValue) {

@@ -6,7 +6,7 @@ function setSvgListener() {
     return;
   }
 
-  svgObserver = new $IntersectionObserver(async (entries, _) => {
+  svgObserver = new IntersectionObserver(async (entries, _) => {
     for (let e of entries) {
       const dom = e.target;
 
@@ -14,43 +14,43 @@ function setSvgListener() {
         continue;
       }
 
-      const src = (dom[_getAttribute](_src) || "")[_trim]();
+      const src = (dom.getAttribute("src") || "").trim();
 
-      if (src[_length] < 1) {
+      if (src.length < 1) {
         return;
       }
 
       await check200(src)
         .then((res: any) => {
-          svgObserver[_unobserve](dom);
+          svgObserver.unobserve(dom);
 
           res
             .text()
             .then((txt: string) => {
               const elm = createElement("div") as Element;
-              elm[_innerHTML] = txt;
-              const svg = elm[_children][0];
+              elm.innerHTML = txt;
+              const svg = elm.children[0];
 
               svg.id = dom.id;
-              (dom as any).classList[_forEach]((e: any) => (svg as any).classList.add(e));
+              (dom as any).classList.forEach((e: any) => (svg as any).classList.add(e));
               (svg as any).onclick = (dom as any).onclick;
 
-              if ((dom as any)[_parentElement] != null) {
-                ((dom as any)[_parentElement] as any).insertBefore(svg, dom);
+              if ((dom as any).parentElement != null) {
+                ((dom as any).parentElement as any).insertBefore(svg, dom);
               }
 
               dom.remove();
             })
             .catch((err: Error) => {
-              dom[_innerHTML] = "☒";
+              dom.innerHTML = "☒";
             });
         })
         .catch((err: Error) => {
-          dom[_innerHTML] = "☒";
+          dom.innerHTML = "☒";
         });
     }
   });
-  for (let e of [][_slice].call(document.body.querySelectorAll("temp-svg[src]:not([src=''])") || [])) {
-    svgObserver[_observe](e);
+  for (let e of [].slice.call(document.body.querySelectorAll("temp-svg[src]:not([src=''])") || [])) {
+    svgObserver.observe(e);
   }
 }

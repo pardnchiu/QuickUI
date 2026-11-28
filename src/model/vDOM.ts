@@ -6,16 +6,16 @@ class vDOM {
 
   constructor(element: Element) {
     // * 檢查是否為 `<script>` 標籤
-    if (element[_tagName][_toLowerCase]() === _script) {
+    if (element.tagName.toLowerCase() === "script") {
       // * 確認 `<head>` 中是否已存在相同的 `<script>`
       let is_exist = false;
 
-      for (const e of $document[_head][_querySelectorAll](_script) || []) {
+      for (const e of document.head.querySelectorAll("script") || []) {
         if (
           // * `src` 重複
-          ((element as HTMLScriptElement)[_src] != null && e[_src] === (element as HTMLScriptElement)[_src]) ||
+          ((element as HTMLScriptElement).src != null && e.src === (element as HTMLScriptElement).src) ||
           // * `textContent` 重複
-          (element[_textContent] != null && e[_textContent] === element[_textContent])
+          (element.textContent != null && e.textContent === element.textContent)
         ) {
           is_exist = true;
           break;
@@ -24,20 +24,20 @@ class vDOM {
 
       // * 沒有重複，將 `<script>` 元素移動到 `<head>`
       if (!is_exist) {
-        $document[_head].appendChild(element);
+        document.head.appendChild(element);
       }
 
-      this[_tag] = _script;
+      this.tag = "script";
     }
 
-    this[_tag] = element[_tagName][_toLowerCase]();
-    this[_props] = getElementAttributes(element);
-    this[_children] = removeEmptyTextNode(element)[_map]((child: Node) =>
-      child.nodeType === Node[_ELEMENT_NODE]
+    this.tag = element.tagName.toLowerCase();
+    this.props = getElementAttributes(element);
+    this.children = removeEmptyTextNode(element).map((child: Node) =>
+      child.nodeType === Node.ELEMENT_NODE
         ? // * 子元素非文字，循環嵌套
           new vDOM(child as Element)
         : // * 子元素非文字，循環嵌套
-          (child[_textContent] || "")[_trim](),
+          (child.textContent || "").trim(),
     );
   }
 
@@ -58,12 +58,12 @@ class vDOM {
   #updateChildrenBasedOnFor(vdom: vDOM | string) {
     let index = 0;
 
-    if (typeof vdom == "string" || vdom[_children][_length] < 1) {
+    if (typeof vdom == "string" || vdom.children.length < 1) {
       return;
     }
 
-    while (index < vdom[_children][_length]) {
-      const child = vdom[_children][index];
+    while (index < vdom.children.length) {
+      const child = vdom.children[index];
 
       // * 子節點為文字 -> 略過
       if (typeof child == "string" || child == null) {
@@ -71,64 +71,64 @@ class vDOM {
         continue;
       }
       // * 子節點為 vDOM -> 設定 `data`
-      else if (child[_data] == null) {
-        child[_data] = vdom[_data];
+      else if (child.data == null) {
+        child.data = vdom.data;
       }
 
       // * 屬性 `:for` 不存在 -> 略過
-      if (!(tagFor in child[_props])) {
+      if (!(tagFor in child.props)) {
         index++;
         continue;
       }
 
-      const valFor = child[_props][tagFor];
-      const val0 = (valFor[_match](/^\(?\s*(\w+)/) || [])[1];
-      const val1 = (valFor[_match](/\,\s*(\w+)/) || [])[1];
-      const val2 = (valFor[_match](regexForVal2) || [])[1];
+      const valFor = child.props[tagFor];
+      const val0 = (valFor.match(regexForVal0) || [])[1];
+      const val1 = (valFor.match(regexForVal1) || [])[1];
+      const val2 = (valFor.match(regexForVal2) || [])[1];
 
-      let data = this.#getDataValue(val2, vdom[_data]);
+      let data = this.#getDataValue(val2, vdom.data);
       let children = [];
 
       // * 移除屬性 `:for`
-      delete child[_props][tagFor];
+      delete child.props[tagFor];
 
       // * val2 是陣列
-      if ($Array[_isArray](data)) {
-        data = $JSON[_parse]($JSON[_stringify](data));
+      if (Array.isArray(data)) {
+        data = JSON.parse(JSON.stringify(data));
 
         for (const childIndex in data) {
-          const child_data = $JSON[_parse]($JSON[_stringify](data[+childIndex]));
+          const child_data = JSON.parse(JSON.stringify(data[+childIndex]));
 
-          let new_child = $structuredClone(child);
+          let new_child = structuredClone(child);
 
-          new_child[_data] = $JSON[_parse](
-            $JSON[_stringify]({
+          new_child.data = JSON.parse(
+            JSON.stringify({
               [val0]: child_data, // * value
               [val2]: data, // * array
             }),
           );
 
           if (val1 != null) {
-            new_child[_data][val1] = +childIndex; // * index
+            new_child.data[val1] = +childIndex; // * index
           }
 
           children.push(new_child);
         }
-        vdom[_children][_splice](index, 1, ...children);
+        vdom.children.splice(index, 1, ...children);
         // * 調整索引以跳過新添加的子節點
-        index += children[_length] - 2;
+        index += children.length - 2;
       }
       // * data 存在且為 object
       else if (data != null && typeof data === "object") {
-        data = $JSON[_parse]($JSON[_stringify](data));
+        data = JSON.parse(JSON.stringify(data));
 
         for (const key in data) {
-          const child_data = $JSON[_parse]($JSON[_stringify](data[key]));
+          const child_data = JSON.parse(JSON.stringify(data[key]));
 
-          let new_child = $structuredClone(child);
+          let new_child = structuredClone(child);
 
-          new_child[_data] = $JSON[_parse](
-            $JSON[_stringify]({
+          new_child.data = JSON.parse(
+            JSON.stringify({
               [val0]: key, // * key
               [val1]: child_data, // * value
               [val2]: data, // * object
@@ -137,16 +137,16 @@ class vDOM {
 
           children.push(new_child);
         }
-        vdom[_children][_splice](index, 1, ...children);
+        vdom.children.splice(index, 1, ...children);
         // * 調整索引以跳過新添加的子節點
-        index += children[_length] - 2;
+        index += children.length - 2;
       } else {
         index++;
       }
     }
 
     // * 遞歸處理子節點
-    for (let e of vdom[_children]) {
+    for (let e of vdom.children) {
       this.#updateChildrenBasedOnFor(e);
     }
   }
@@ -155,12 +155,12 @@ class vDOM {
   #updateChildrenBasedOnIf(vdom: vDOM | string) {
     let index = 0;
 
-    if (typeof vdom == "string" || vdom[_children][_length] < 1) {
+    if (typeof vdom == "string" || vdom.children.length < 1) {
       return;
     }
 
-    while (index < vdom[_children][_length]) {
-      const child = vdom[_children][index];
+    while (index < vdom.children.length) {
+      const child = vdom.children[index];
 
       // * 如果子節點是字串
       // * 如果子節點不包含 `:for`
@@ -168,10 +168,10 @@ class vDOM {
       if (typeof child === "string") {
         index++;
         continue;
-      } else if (!(tagIf in child[_props])) {
-        delete child[_props][tagElseIf];
-        delete child[_props][tagElif];
-        delete child[_props][tagElse];
+      } else if (!(tagIf in child.props)) {
+        delete child.props[tagElseIf];
+        delete child.props[tagElif];
+        delete child.props[tagElse];
 
         index++;
 
@@ -180,7 +180,7 @@ class vDOM {
 
       // 初始化下一個節點的索引
       let node_next_index = index + 1;
-      let node_next = vdom[_children][node_next_index];
+      let node_next = vdom.children[node_next_index];
       let ary = [index];
       let done = false;
 
@@ -191,20 +191,20 @@ class vDOM {
           return;
         }
 
-        const props = node_next[_props] || {};
+        const props = node_next.props || {};
         done = (props[tagElseIf] || props[tagElif] || props[tagElse]) == null;
 
         while (!done) {
-          ary[_push](node_next_index);
+          ary.push(node_next_index);
           node_next_index += 1;
-          node_next = vdom[_children][node_next_index];
+          node_next = vdom.children[node_next_index];
 
           if (node_next == null || typeof node_next === "string") {
             done = true;
             continue;
           }
 
-          const props = node_next[_props] || {};
+          const props = node_next.props || {};
           done = (props[tagElseIf] || props[tagElif] || props[tagElse]) == null;
         }
       })();
@@ -214,7 +214,7 @@ class vDOM {
 
       ((_) => {
         for (let node_index of ary) {
-          const node_target = vdom[_children][node_index];
+          const node_target = vdom.children[node_index];
 
           // 如果目標節點不存在或是字串，直接返回
           if (node_target == null || typeof node_target == "string") {
@@ -223,8 +223,8 @@ class vDOM {
 
           // 取得目標節點的條件屬性值
           const attr_value =
-            node_target[_props][tagIf] || node_target[_props][tagElseIf] || node_target[_props][tagElif];
-          const is_else = node_target[_props][tagElse] != null;
+            node_target.props[tagIf] || node_target.props[tagElseIf] || node_target.props[tagElif];
+          const is_else = node_target.props[tagElse] != null;
 
           if (is_else) {
             hasElse = true;
@@ -234,33 +234,33 @@ class vDOM {
           if (isFit) {
             return;
           } else if (is_else) {
-            vdom[_children][_splice](index, ary.length, node_target);
+            vdom.children.splice(index, ary.length, node_target);
           } else if (attr_value != null) {
             // 分析條件運算
-            const val0 = attr_value[_split](regexCompare)[0];
-            const val1 = attr_value[_split](regexCompare)[1];
-            const compare = ((attr_value[_match](regexCompare) || ([] as any))[0] || "")[_trim]();
-            const value = this.#getDataValue(val0, node_target[_data]);
+            const val0 = attr_value.split(regexCompare)[0];
+            const val1 = attr_value.split(regexCompare)[1];
+            const compare = ((attr_value.match(regexCompare) || ([] as any))[0] || "").trim();
+            const value = this.#getDataValue(val0, node_target.data);
 
             // 如果操作符不存在，直接判斷布林值
-            if (val1 == null && compare[_length] < 1) {
-              isFit = $Boolean(value);
+            if (val1 == null && compare.length < 1) {
+              isFit = Boolean(value);
             }
             // 如果比較運算子為 `>`，比較數值大小
             else if (compare === ">") {
-              isFit = ($Number(value) || 0) > ($Number(val1) || 0);
+              isFit = (Number(value) || 0) > (Number(val1) || 0);
             }
             // 如果比較運算子為 `<`
             else if (compare === "<") {
-              isFit = ($Number(value) || 0) < ($Number(val1) || 0);
+              isFit = (Number(value) || 0) < (Number(val1) || 0);
             }
             // 如果比較運算子為 `>=`
             else if (compare === ">=" || compare === ">==") {
-              isFit = ($Number(value) || 0) >= ($Number(val1) || 0);
+              isFit = (Number(value) || 0) >= (Number(val1) || 0);
             }
             // 如果比較運算子為 `<=`
             else if (compare === "<=" || compare === "<==") {
-              isFit = ($Number(value) || 0) <= ($Number(val1) || 0);
+              isFit = (Number(value) || 0) <= (Number(val1) || 0);
             }
             // 如果比較運算子為 `==`
             else if (compare === "==" || compare === "===") {
@@ -268,15 +268,15 @@ class vDOM {
               if (val1 == "null") {
                 isFit = value == null;
               } else if (val1 == "true") {
-                isFit = $Boolean(value);
+                isFit = Boolean(value);
               } else if (val1 == "false") {
-                isFit = !$Boolean(value);
+                isFit = !Boolean(value);
               } else if (val1 == "empty") {
-                isFit = $String(value || "")[_length] < 1;
+                isFit = String(value || "").length < 1;
               }
               // 數值不為null -> 判斷是否符合
               else {
-                isFit = $String(value || "") == $String(val1);
+                isFit = String(value || "") == String(val1);
               }
             }
             // 如果比較運算子為 `!=`
@@ -285,21 +285,21 @@ class vDOM {
               if (val1 == "null") {
                 isFit = value != null;
               } else if (val1 == "true") {
-                isFit = !$Boolean(value);
+                isFit = !Boolean(value);
               } else if (val1 == "false") {
-                isFit = $Boolean(value);
+                isFit = Boolean(value);
               } else if (val1 == "empty") {
-                isFit = $String(value || "")[_length] > 0;
+                isFit = String(value || "").length > 0;
               }
               // 如果數值不為 `null`，判斷是否不符合
               else {
-                isFit = $String(value || "") != $String(val1);
+                isFit = String(value || "") != String(val1);
               }
             }
 
             if (isFit) {
-              delete (node_target as vDOM)[_props][tagIf];
-              vdom[_children][_splice](index, ary.length, node_target);
+              delete (node_target as vDOM).props[tagIf];
+              vdom.children.splice(index, ary.length, node_target);
               return;
             }
           }
@@ -310,12 +310,12 @@ class vDOM {
         if (hasElse) {
           index++;
         } else {
-          vdom[_children][_splice](index, ary.length);
+          vdom.children.splice(index, ary.length);
         }
       }
     }
 
-    for (let e of vdom[_children]) {
+    for (let e of vdom.children) {
       this.#updateChildrenBasedOnIf(e);
     }
   }
@@ -324,12 +324,12 @@ class vDOM {
   async #updateChildrenBasedOnPath(vdom: vDOM | string) {
     let index = 0;
 
-    if (typeof vdom == "string" || vdom[_children][_length] < 1) {
+    if (typeof vdom == "string" || vdom.children.length < 1) {
       return;
     }
 
-    while (index < vdom[_children][_length]) {
-      const child = vdom[_children][index];
+    while (index < vdom.children.length) {
+      const child = vdom.children[index];
 
       // * 子節點為文字
       // * 子節點不包含屬性 `:path`
@@ -341,20 +341,20 @@ class vDOM {
         continue;
       }
 
-      if (!(tagPath in child[_props]) || child.tag != "temp") {
+      if (!(tagPath in child.props) || child.tag != "temp") {
         index++;
 
         continue;
       }
 
-      const valPath = child[_props][tagPath] || "";
+      const valPath = child.props[tagPath] || "";
       // * 如果 `data` 不存在
       // * └── 直接取值
-      const val = $String(this.#getDataValue(valPath, vdom[_data]) ?? valPath)[_trim]();
+      const val = String(this.#getDataValue(valPath, vdom.data) ?? valPath).trim();
 
-      delete child[_props][tagPath];
+      delete child.props[tagPath];
 
-      if (val[_length] < 1) {
+      if (val.length < 1) {
         index++;
         continue;
       }
@@ -362,7 +362,7 @@ class vDOM {
       const response = await fetch(val).catch(() => null);
       if (response?.ok !== true) {
         console.error(response == null ? error.unavailable.pathFetch(val) : error.upstream.pathFetch(val, response.status));
-        vdom[_children][_splice](index, 1);
+        vdom.children.splice(index, 1);
         continue;
       }
 
@@ -370,13 +370,13 @@ class vDOM {
       const dom = (createElement("div", text) as Element).cloneNode(true);
       const vdomNew = new vDOM(dom as Element);
 
-      vdom[_children][_splice](index, 1, ...vdomNew[_children]);
-      index += vdomNew[_children][_length] - 2;
+      vdom.children.splice(index, 1, ...vdomNew.children);
+      index += vdomNew.children.length - 2;
 
       index++;
     }
 
-    for (let e of vdom[_children]) {
+    for (let e of vdom.children) {
       await this.#updateChildrenBasedOnPath(e);
     }
   }
@@ -400,21 +400,21 @@ class vDOM {
   #updateVDOM(vdom: vDOM | string) {
     let index = 0;
 
-    if (typeof vdom == "string" || vdom[_children][_length] < 1) {
+    if (typeof vdom == "string" || vdom.children.length < 1) {
       return;
     }
 
-    while (index < vdom[_children][_length]) {
-      let child = vdom[_children][index];
+    while (index < vdom.children.length) {
+      let child = vdom.children[index];
 
       // * 子節點為文字
       if (typeof child == "string") {
         // * 先處理 i18n 替換
-        for (let item of child[_match](new $RegExp(regexText, "g")) || []) {
-          const val = vdom[_children][index] || "";
-          const match = item[_match](regexText) || [];
+        for (let item of child.match(new RegExp(regexText, "g")) || []) {
+          const val = vdom.children[index] || "";
+          const match = item.match(regexText) || [];
 
-          if (match[_length] < 1) {
+          if (match.length < 1) {
             continue;
           }
 
@@ -428,28 +428,28 @@ class vDOM {
           }
 
           // 判斷是否為 i18n 屬性
-          if (fit[_startsWith]("i18n.")) {
-            const i18nKey = fit[_replace](/^i18n\./, ""); // 提取鍵值
+          if (fit.startsWith("i18n.")) {
+            const i18nKey = fit.replace(regexI18nPrefix, ""); // 提取鍵值
             const translatedValue = this.translate(i18nKey); // 使用翻譯方法替換
-            vdom[_children][index] = val[_replace](
-              new $RegExp("{{\\s*?" + fit[_replace](/(\?|\.|\+|\*|\\|\%|\-|\(|\))/g, "\\$1") + "\\s*?}}", "i"),
+            vdom.children[index] = val.replace(
+              new RegExp("{{\\s*?" + fit.replace(regexEscape, "\\$1") + "\\s*?}}", "i"),
               translatedValue,
             );
           }
         }
 
-        for (let item of child[_match](new $RegExp(regexText, "g")) || []) {
-          const val = vdom[_children][index] || "";
-          const match = item[_match](regexText) || [];
+        for (let item of child.match(new RegExp(regexText, "g")) || []) {
+          const val = vdom.children[index] || "";
+          const match = item.match(regexText) || [];
 
           // * 未符合 `{{ value }}` 項目
           // * └── 略過
-          if (match[_length] < 1) {
+          if (match.length < 1) {
             continue;
           }
 
           const fit = match[1] || "";
-          const value = this.#getDataValue(fit, vdom[_data]);
+          const value = this.#getDataValue(fit, vdom.data);
 
           // * 子節點不是 `string`
           // * `data` 不存在
@@ -458,113 +458,113 @@ class vDOM {
             continue;
           }
 
-          vdom[_children][index] = val[_replace](
-            new $RegExp("{{\\s*?" + fit[_replace](/(\?|\.|\+|\*|\\|\%|\-|\(|\))/g, "\\$1") + "\\s*?}}", "i"),
+          vdom.children[index] = val.replace(
+            new RegExp("{{\\s*?" + fit.replace(regexEscape, "\\$1") + "\\s*?}}", "i"),
             value,
           );
         }
       }
       // * 子節點為 vDOM
       else if (child != null) {
-        if (child[_data] == null) {
-          child[_data] = vdom[_data];
+        if (child.data == null) {
+          child.data = vdom.data;
         }
       }
 
       index++;
     }
 
-    for (let e of vdom[_children]) {
+    for (let e of vdom.children) {
       this.#updateVDOM(e);
     }
   }
 
   #getDataValue(value: string, data?: Record<string, any>) {
-    if (value[_trim]()[_length] < 1) {
+    if (value.trim().length < 1) {
       return;
     }
 
-    const is_sub = regexText[_test](value);
+    const is_sub = regexText.test(value);
     let front = "";
     let tail = "";
 
     if (is_sub) {
-      front = value[_split](regexText)[0] || "";
-      tail = value[_split](regexText)[4] || "";
-      value = (value[_match](regexText) as any)[1];
+      front = value.split(regexText)[0] || "";
+      tail = value.split(regexText)[4] || "";
+      value = (value.match(regexText) as any)[1];
     }
 
-    const is_length = /^LENGTH\(.+\)/[_test](value);
+    const is_length = regexLength.test(value);
 
     if (is_length) {
-      value = value[_replace](/^LENGTH\(|\)$/g, "");
+      value = value.replace(regexLengthWrap, "");
     }
 
-    const is_calc = /^CALC\(.*\)$/[_test](value);
+    const is_calc = regexCalcFn.test(value);
     let operator = "";
     let num = 0;
 
     if (is_calc) {
-      value = value[_replace](/^CALC\(|\)$/g, "");
+      value = value.replace(regexCalcWrap, "");
 
-      const fit = value[_match](regexCalc);
+      const fit = value.match(regexCalc);
 
       value = (fit as any)[1];
       operator = (fit as any)[2];
       num = +(fit as any)[3] || 0;
     }
 
-    const is_upper = /^UPPER\(.*\)$/[_test](value);
-    const is_lower = /^LOWER\(.*\)$/[_test](value);
+    const is_upper = regexUpper.test(value);
+    const is_lower = regexLower.test(value);
 
     if (is_upper || is_lower) {
-      value = value[_replace](/^(UPPER|LOWER)\(|\)$/g, "");
+      value = value.replace(regexCaseWrap, "");
     }
 
-    const is_date = /^DATE\([\w\,\-\s\:]*\)$/[_test](value);
+    const is_date = regexDate.test(value);
     let date_format = "";
 
     if (is_date) {
-      value = value[_replace](/^DATE\(|\)$/g, "");
+      value = value.replace(regexDateWrap, "");
 
-      const fit = value[_match](/(\w+),\s*([^\n]+)/);
+      const fit = value.match(regexDateArgs);
       value = (fit as any)[1];
       date_format = (fit as any)[2];
     }
 
-    let keyAry = value[_split](/\./);
-    let targetObj = data || this[_data];
+    let keyAry = value.split(regexDot);
+    let targetObj = data || this.data;
     let targetKey = keyAry[0];
     let targetVal = targetObj[targetKey];
-    keyAry[_shift]();
+    keyAry.shift();
 
-    while (keyAry[_length] > 0) {
+    while (keyAry.length > 0) {
       targetObj = targetVal || {};
       targetKey = keyAry[0];
       targetVal = targetObj[targetKey];
-      keyAry[_shift]();
+      keyAry.shift();
     }
 
     if (targetVal == null) {
-      keyAry = value[_split](/\./);
-      targetObj = this[_data];
+      keyAry = value.split(regexDot);
+      targetObj = this.data;
       targetKey = keyAry[0];
       targetVal = targetObj[targetKey];
-      keyAry[_shift]();
+      keyAry.shift();
 
-      while (keyAry[_length] > 0) {
+      while (keyAry.length > 0) {
         targetObj = targetVal || {};
         targetKey = keyAry[0];
         targetVal = targetObj[targetKey];
-        keyAry[_shift]();
+        keyAry.shift();
       }
     }
 
     let len = "";
-    if (targetVal != null && targetVal instanceof Object && !$Array[_isArray](targetVal)) {
-      len = $String($Object[_keys](targetVal)[_length]);
+    if (targetVal != null && targetVal instanceof Object && !Array.isArray(targetVal)) {
+      len = String(Object.keys(targetVal).length);
     } else if (targetVal != null) {
-      len = targetVal[_length];
+      len = targetVal.length;
     }
 
     if (is_sub) {
@@ -590,9 +590,9 @@ class vDOM {
         return;
       }
     } else if (is_upper) {
-      return targetVal[_toUpperCase]();
+      return targetVal.toUpperCase();
     } else if (is_lower) {
-      return targetVal[_toLowerCase]();
+      return targetVal.toLowerCase();
     } else if (is_date) {
       return dateFormat(+targetVal, date_format);
     }
