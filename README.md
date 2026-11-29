@@ -19,6 +19,9 @@ Last updated: 2026-11-29
 
 > A vanilla JavaScript framework with block-based rendering, data binding in plain HTML templates, and runtime i18n
 
+> [!NOTE]
+> QuickUI was split out of [PDRenderKit](https://github.com/pardnio/RenderJS) (now [RenderJS](https://renderjs.pardn.io/)) in 2024, taking its lightweight front-end framework concept and first rewriting it with a virtual DOM; since v1.0.0 it renders by updating individual binding blocks.
+
 ## Table of Contents
 
 - [Features](#features)
