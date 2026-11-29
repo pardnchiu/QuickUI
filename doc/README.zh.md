@@ -19,6 +19,9 @@
 
 > JavaScript 前端框架，具備區塊級更新、HTML 模板資料綁定與執行期 i18n
 
+> [!NOTE]
+> QuickUI 於 2024 年從 [PDRenderKit](https://github.com/pardnio/RenderJS)（現為 [RenderJS](https://renderjs.pardn.io/zh/)）獨立出來，取其中輕量化前端框架的概念，最初以虛擬 DOM 重寫，v1.0.0 起改為區塊級增量渲染。
+
 ## 目錄
 
 - [功能特點](#功能特點)
