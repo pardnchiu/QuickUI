@@ -64,7 +64,7 @@ npm run build:once
 </script>
 ```
 
-`id` 指向既有元素，QuickUI 以該元素的內容作為模板；之後修改 `app.data.title` 會在約 300 ms 後重新渲染。
+`id` 指向既有元素，QuickUI 以該元素的內容作為模板；之後修改 `app.data.title` 會在下一個動畫影格更新綁定的文字。
 
 ## 下一步
 

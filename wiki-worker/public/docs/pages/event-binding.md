@@ -74,5 +74,5 @@ Handlers do not receive the `:for` item, so put the identifier in a `data-*` att
 ```javascript
 const button = document.createElement("button");
 button.onclick = app.event.save;
-app.body.append(button);
+app.element.append(button);
 ```

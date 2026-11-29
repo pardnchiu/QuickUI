@@ -24,3 +24,7 @@
 | `<input type="checkbox">`、`<input type="radio">` | `change` | 頁面上同 `name`、同 `type` 且已勾選者的 `value`，以 `,` 串接 |
 
 其他元素上的 `:model` 會被忽略。
+
+## 鍵路徑
+
+只支援頂層鍵。巢狀路徑如 `:model="form.name"` 會輸出 `[Invalid] :model: "form.name" nested paths are not supported, only top-level keys`，且該元素不綁定。

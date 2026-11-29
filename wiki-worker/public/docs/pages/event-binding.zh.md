@@ -74,5 +74,5 @@
 ```javascript
 const button = document.createElement("button");
 button.onclick = app.event.save;
-app.body.append(button);
+app.element.append(button);
 ```

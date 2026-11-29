@@ -10,7 +10,7 @@ tag#id.class1.class2(key: "value", key2: "value")[ children ]
 
 | Part | Description |
 |---|---|
-| `tag` | Tag name, required |
+| `tag` | Tag name, required; letters, digits, `-` and `_`, so custom elements such as `my-card` keep their full name |
 | `#id`, `.class` | Optional; multiple classes allowed |
 | `( ... )` | Attributes, `key: "value"` separated by commas or whitespace |
 | `[ ... ]` | Children: nested elements or double-quoted text, may span lines |

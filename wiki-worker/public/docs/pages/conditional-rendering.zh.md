@@ -41,7 +41,7 @@
 | `null` | 值為 `null` 或不存在 | 值存在 |
 | `true` | 值為 truthy | 值為 falsy |
 | `false` | 值為 falsy | 值為 truthy |
-| `empty` | 值為空字串或不存在 | 值非空 |
+| `empty` | 值為空字串、`null` 或不存在 | 值非空 |
 
 ## 判斷規則
 
@@ -51,6 +51,8 @@
 | 否定 | 不支援 `!flag`，請寫 `flag == false` |
 | 複合條件 | 不支援 `&&`、`||`；改用巢狀元素或在資料中先算好布林值 |
 | 與 `:for` 並用 | `:for` 先展開，每個項目各自判斷 `:if`，可直接使用項目變數 |
+| `0` 與 `false` | 不視為空值；`0` 以 `"0"` 比較，因此 `:if="index == 0"` 對第一個項目成立，`0` 的 `== empty` 不成立 |
+| 與 `:path` 並用 | `:path` 與 `:if`、`:else-if`、`:elif`、`:else` 寫在同一元素時，輸出 `[Invalid] :path: cannot be on the same element as :for / :if / :else-if / :elif / :else, move it to a child element` 並忽略 `:path`；請把 `<temp :path>` 放進該元素內，見 [區塊插入](/zh/block-insertion) |
 
 ```demo
 <ul id="app">
@@ -69,3 +71,7 @@
   });
 </script>
 ```
+
+## 渲染結果
+
+每組最外層的條件渲染在 `<!--:if-->` 與 `<!--/:if-->` 兩個註解節點之間，讀取父元素的 `childNodes`、`firstChild` 會一併取得這些註解；`fragment()` 會略過註解。

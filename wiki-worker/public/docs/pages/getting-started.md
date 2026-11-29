@@ -64,7 +64,7 @@ npm run build:once
 </script>
 ```
 
-`id` points to an existing element whose content becomes the template. Changing `app.data.title` later re-renders the page about 300 ms after the change.
+`id` points to an existing element whose content becomes the template. Changing `app.data.title` later updates the bound text on the next animation frame.
 
 ## Next Steps
 

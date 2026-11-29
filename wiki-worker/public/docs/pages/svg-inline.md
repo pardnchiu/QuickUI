@@ -26,7 +26,7 @@ This page covers how `<temp-svg>` swaps an external SVG file for an inline `<svg
 | Replacement | The new `<svg>` takes the original element's `id`, every class and `onclick`, is inserted in its place, and `<temp-svg>` is removed |
 | Failure | The content of `<temp-svg>` becomes `☒` |
 
-`<temp-svg>` elements already on the page with a static `src` are processed too when the listener is created.
+`<temp-svg>` elements already on the page with a static `src` are processed too each time a QUI instance initializes, so elements added to the page later are picked up by the next instance.
 
 ## Rules
 
@@ -42,4 +42,4 @@ This page covers how `<temp-svg>` swaps an external SVG file for an inline `<svg
 new QUI({ id: "app", option: { svg: false } });
 ```
 
-With it disabled, no listener is created; using `<temp-svg :src>` in the template then throws because the observer does not exist.
+With it disabled, this instance creates no listener. If no other instance has created one, `<temp-svg :src>` in the template fails because the observer does not exist: that element's bindings log an `[Internal]` error while the rest of the page still renders.

@@ -25,13 +25,14 @@
 | 名稱 | 使用 kebab-case 的 CSS 屬性名，轉成 camelCase 後須存在於 `element.style` |
 | 值 | 資料值或屬性值本身，需自帶單位，例如 `"120px"` |
 | 前綴 | 只認 `:`；`q-width` 不會進 `style`，而是設定 `width` 屬性 |
-| `:animation` | 值為 `fade-in` 或 `expand` 時不寫入 `style`，而是視為 [渲染效果](/zh/effects) |
+| `:animation` | 與其他屬性相同寫入 `style.animation`，`fade-in`、`expand` 也不例外；內建 [渲染效果](/zh/effects) 已移除 |
 
 ## 舊式名稱
 
-下列寫法仍可使用，但預計在 1.0.0 移除，詳見 [淘汰計畫](/zh/deprecations)。
+| 舊寫法 | 狀態 | 改用 |
+|---|---|---|
+| `:bg-color`、`:bg-image` 等 `:bg-*` | 已移除；`:bg-color` 現在會設定一般屬性 `bg-color` | `:background-color`、`:background-image` |
+| `:box-sahdow` | 已移除 | `:box-shadow` |
+| `:borderRadius`、`:backgroundColor` 等 camelCase | 不支援；HTML 會把屬性名轉成小寫，變成 `borderradius` 這類一般屬性 | `:border-radius`、`:background-color` |
 
-| 舊寫法 | 改用 |
-|---|---|
-| `:bg-color`、`:bg-image` 等 `:bg-*` | `:background-color`、`:background-image` |
-| `:borderRadius`、`:backgroundColor` 等 camelCase | `:border-radius`、`:background-color` |
+詳見 [淘汰計畫](/zh/deprecations)。

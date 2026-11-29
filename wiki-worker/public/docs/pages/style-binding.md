@@ -25,13 +25,14 @@ Result:
 | Name | A kebab-case CSS property name whose camelCase form exists on `element.style` |
 | Value | The data value or the attribute value itself, including units, for example `"120px"` |
 | Prefix | Only `:`; `q-width` does not reach `style` and sets the `width` attribute instead |
-| `:animation` | Values `fade-in` and `expand` are not written to `style`; they are treated as [Render Effects](/effects) |
+| `:animation` | Written to `style.animation` like any other property, including `fade-in` and `expand`; the built-in [Render Effects](/effects) have been removed |
 
 ## Legacy Names
 
-The forms below still work but are planned for removal in 1.0.0; see [Deprecations](/deprecations).
+| Legacy | Status | Use instead |
+|---|---|---|
+| `:bg-*` such as `:bg-color`, `:bg-image` | Removed; `:bg-color` now sets a plain `bg-color` attribute | `:background-color`, `:background-image` |
+| `:box-sahdow` | Removed | `:box-shadow` |
+| camelCase such as `:borderRadius`, `:backgroundColor` | Not supported; HTML lowercases attribute names, so it becomes a plain attribute such as `borderradius` | `:border-radius`, `:background-color` |
 
-| Legacy | Use instead |
-|---|---|
-| `:bg-*` such as `:bg-color`, `:bg-image` | `:background-color`, `:background-image` |
-| camelCase such as `:borderRadius`, `:backgroundColor` | `:border-radius`, `:background-color` |
+See [Deprecations](/deprecations).

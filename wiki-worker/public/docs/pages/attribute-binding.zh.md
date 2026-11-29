@@ -40,7 +40,7 @@
 
 | 屬性 | 寫入方式 |
 |---|---|
-| `:id`、`:src`、`:alt`、`:href` | 設定元素屬性（property） |
+| `:id`、`:src`、`:alt`、`:href` | `setAttribute`，任何元素皆適用，含 `<div>` 與自訂元素（`<temp-svg :src>` 由 [SVG 內嵌](/zh/svg-inline) 處理） |
 | `:html` | `innerHTML`，見 [文字綁定](/zh/text-binding) |
 | `:` 前綴且名稱對應到 CSS 屬性（如 `:width`、`:color`） | 寫入 `style`，見 [樣式綁定](/zh/style-binding) |
 | `:hide` | 值為真時設 `display: none` |
@@ -85,4 +85,4 @@
 
 ## 多語系屬性值
 
-任何屬性的值若是 `i18n.key`，會被替換為目前語系的翻譯，例如 `placeholder="i18n.search"`。屬性只支援單層 key，見 [i18n](/zh/i18n)。
+任何屬性的值若是 `i18n.key`，會被替換為目前語系的翻譯，例如 `placeholder="i18n.search"`。尚未選定語系或找不到 key 時保留原字串 `i18n.search`。屬性只支援單層 key；巢狀 key 會輸出 `[Invalid]` 錯誤並保留原字串，見 [i18n](/zh/i18n)。

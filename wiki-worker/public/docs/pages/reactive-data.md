@@ -4,7 +4,7 @@ This page explains how `app.data` detects changes, when a re-render is triggered
 
 ## How It Works
 
-The `data` option is wrapped recursively in a `Proxy` by `createReactiveObject`: reading a nested object returns a new Proxy, and a write whose new value differs from the old one (`!==`) tells the lifecycle to schedule an update.
+The `data` option is wrapped recursively in a `Proxy` by `createReactiveObject`: reading a nested object returns a new Proxy, and a write whose new value differs from the old one (`!==`) records its top-level key (`user` for `user.name`) and tells the lifecycle to schedule an update. Only binding blocks that reference a recorded key are recomputed; see [Rendering Pipeline](/rendering-pipeline).
 
 ```demo
 <div id="app">
@@ -30,7 +30,7 @@ The `data` option is wrapped recursively in a `Proxy` by `createReactiveObject`:
 </script>
 ```
 
-All three writes trigger an update; writes within 300 ms of each other are merged into one render.
+All three writes trigger an update; writes made in the same task are merged into one update, applied on the next animation frame.
 
 ## What Triggers an Update
 
@@ -54,4 +54,4 @@ All three writes trigger an update; writes within 300 ms of each other are merge
 | Paths | Use `.` for nested values, for example `{{ user.name }}` |
 | Scope | The current `:for` item's data is searched first, then the root data |
 | Missing value | The `{{ }}` placeholder stays on the page as written |
-| Usable types | Strings, numbers, booleans, arrays, plain objects; functions and `Date` are lost in the snapshot |
+| Usable types | Strings, numbers, booleans, arrays, plain objects; functions and `Date` are lost in the snapshot used by `:for` / `:if` blocks |

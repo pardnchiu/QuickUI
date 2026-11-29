@@ -31,7 +31,7 @@ Supported operators: `+`, `-`, `*`, `/`.
 
 ## `UPPER()` / `LOWER()`
 
-The value must be a string; a `null` or missing value throws a `TypeError` and aborts that render.
+The value must be a string; a `null` or missing value throws a `TypeError`, see [Errors](#errors).
 
 ## `DATE()`
 
@@ -58,6 +58,16 @@ The value must be a string; a `null` or missing value throws a `TypeError` and a
 | `mm` / `m`, `ss` / `s` | Minutes, seconds |
 | `SSS` | Milliseconds |
 | `A` / `a` | `AM` / `PM`, `am` / `pm` |
-| `ddd` | Weekday; 星期一 when the browser language contains `zh`, otherwise the English abbreviation (Mon) |
+| `dddd` | Full weekday; 星期一 when the browser language contains `zh`, otherwise the English name (Monday) |
+| `ddd` | Short weekday; 星期一 when the browser language contains `zh`, otherwise the English abbreviation (Mon) |
 
-The format string only accepts letters, digits, spaces, `-`, `:` and `,`; with `/` or `.` it is not recognized as `DATE()` and `{{ }}` stays as written.
+| Unsupported form | Result |
+|---|---|
+| `d` / `dd` | Not tokens; output literally |
+| Nested path as the first argument, such as `DATE(post.ts, YYYY-MM-DD)` or a `:for` item field `DATE(item.ts, YYYY-MM-DD)` | Not recognized as `DATE()`; `{{ DATE(...) }}` stays as written. Use a top-level key, or a loop variable that is the timestamp itself |
+| Format with characters other than letters, digits, spaces, `-`, `:` and `,`, such as `/` or `.` | Not recognized as `DATE()`; `{{ DATE(...) }}` stays as written |
+| No format argument, `DATE(now)` | Throws, see [Errors](#errors) |
+
+## Errors
+
+When an expression throws while rendering, the console shows `[Internal] QUI: failed to render text block` (or `for`, `if`, `attr` block) followed by the error. Only that block stops updating and keeps its previous content: on the first render a text block shows the raw `{{ }}` and a `:for` / `:if` block shows nothing. Other blocks keep rendering.

@@ -24,3 +24,7 @@ This page explains how `:model` writes form input back into data.
 | `<input type="checkbox">`, `<input type="radio">` | `change` | Values of every checked input on the page with the same `name` and `type`, joined with `,` |
 
 `:model` on any other element is ignored.
+
+## Key Path
+
+Only top-level keys are supported. A nested path such as `:model="form.name"` logs `[Invalid] :model: "form.name" nested paths are not supported, only top-level keys` and the element is not bound.
