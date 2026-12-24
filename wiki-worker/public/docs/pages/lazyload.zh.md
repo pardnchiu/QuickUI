@@ -7,7 +7,6 @@
 ```demo
 <div id="app">
   <img :lazyload="photo" width="240" />
-  <img :lazyload="photo" :effect="circle" width="240" />
 </div>
 
 <script>
@@ -20,12 +19,12 @@
 
 | 階段 | 行為 |
 |---|---|
-| 初始渲染 | `src` 先設為透明佔位圖；加 `:effect="circle"` 時改為旋轉的載入圖示 |
+| 初始渲染 | `src` 先設為透明佔位圖（`:effect` 不再改變佔位圖） |
 | 進入視窗 | `IntersectionObserver` 觸發，先送 `HEAD` 再 `GET`，以 blob URL 設定 `src` |
-| 完成後 | 移除 `lazyload` 與 `effect` 屬性 |
-| 之後的渲染 | 已載入的圖片直接設定 `src`，不再重新觀察 |
+| 完成後 | 移除 `lazyload` 屬性；`effect` 等其他屬性保留 |
+| 之後的渲染 | 尚未載入完成的圖片以旋轉載入圖示作為 `src` 並重新觀察；其他圖片（含第一次渲染後才建立的元素，如新增的 `:for` 項目）直接設定 `src`，不做延遲載入 |
 
-未經 QuickUI 渲染、但已在頁面上帶有 `lazyload="url"` 屬性的 `<img>`，也會在監聽器建立時一併觀察。
+未經 QuickUI 渲染、但已在頁面上帶有 `lazyload="url"` 屬性的 `<img>`，也會在每個 QUI 實例初始化時一併觀察，因此之後才加入頁面的圖片會由下一個實例接手。
 
 ## 失敗處理
 
@@ -42,4 +41,4 @@
 new QUI({ id: "app", option: { lazyload: false } });
 ```
 
-停用後監聽器不會建立；此時模板中仍使用 `:lazyload` 會因觀察器不存在而拋出錯誤，請改用 `:src`。
+停用後此實例不會建立監聽器。若其他實例也未建立，模板中的 `:lazyload` 會因觀察器不存在而失敗：該元素的綁定輸出 `[Internal]` 錯誤，頁面其餘部分照常渲染。請改用 `:src`。

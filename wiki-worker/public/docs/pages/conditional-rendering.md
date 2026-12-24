@@ -41,7 +41,7 @@ Only the first element whose condition holds is kept. When none holds and there 
 | `null` | The value is `null` or missing | The value exists |
 | `true` | The value is truthy | The value is falsy |
 | `false` | The value is falsy | The value is truthy |
-| `empty` | The value is an empty string or missing | The value is not empty |
+| `empty` | The value is an empty string, `null` or missing | The value is not empty |
 
 ## Evaluation Rules
 
@@ -51,6 +51,8 @@ Only the first element whose condition holds is kept. When none holds and there 
 | Negation | `!flag` is not supported; write `flag == false` |
 | Compound conditions | `&&` and `||` are not supported; nest elements or precompute a boolean in data |
 | Combined with `:for` | `:for` expands first, then each item evaluates `:if` on its own and can use the item variable |
+| `0` and `false` | Not treated as empty; `0` compares as `"0"`, so `:if="index == 0"` holds for the first item and `== empty` does not hold for `0` |
+| Combined with `:path` | `:path` on the same element as `:if`, `:else-if`, `:elif` or `:else` logs `[Invalid] :path: cannot be on the same element as :for / :if / :else-if / :elif / :else, move it to a child element` and is ignored; put the `<temp :path>` inside, see [Block Insertion](/block-insertion) |
 
 ```demo
 <ul id="app">
@@ -69,3 +71,7 @@ Only the first element whose condition holds is kept. When none holds and there 
   });
 </script>
 ```
+
+## Rendered Output
+
+Each top-level condition group is rendered between two comment nodes, `<!--:if-->` and `<!--/:if-->`, so `childNodes` and `firstChild` of the parent also return these comments. `fragment()` skips comments.

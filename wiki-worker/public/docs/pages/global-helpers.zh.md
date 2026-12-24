@@ -50,7 +50,7 @@
 
 | 參數 | 說明 |
 |---|---|
-| `selector` | `tag#id.class`；必須以標籤開頭，否則回傳 `undefined`；`temp` 建立 `DocumentFragment` |
+| `selector` | `tag#id.class`；必須以標籤開頭，否則回傳 `undefined`；標籤名稱保留 `-`，可建立 `my-card`、`temp-svg` 等自訂元素；`temp` 建立 `DocumentFragment` |
 | `attributes` | 物件，見下表 |
 | `children` | 字串、數字或陣列；只傳一個參數時，字串／數字／陣列視為 `children`，物件視為 `attributes` |
 
@@ -63,6 +63,6 @@
 | `children` 型別 | 結果 |
 |---|---|
 | 字串或數字 | 寫入 `innerHTML`；`img`、`source` 改寫入 `src`；`temp` 建立文字節點 |
-| 陣列 | 依序附加；字串與數字建立文字節點，`Element` 直接附加，其他略過 |
+| 陣列 | 依序附加；字串與數字建立文字節點，任何 `Node`（元素、文字節點、`DocumentFragment` 等）直接附加，其他略過 |
 
 字串 `children` 以 `innerHTML` 寫入，不要放入未經處理的使用者輸入。

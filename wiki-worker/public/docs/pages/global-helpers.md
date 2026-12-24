@@ -50,7 +50,7 @@ Creates an element from CSS selector syntax.
 
 | Argument | Description |
 |---|---|
-| `selector` | `tag#id.class`; must start with a tag or `undefined` is returned; `temp` creates a `DocumentFragment` |
+| `selector` | `tag#id.class`; must start with a tag or `undefined` is returned; tag names keep `-`, so custom elements such as `my-card` or `temp-svg` work; `temp` creates a `DocumentFragment` |
 | `attributes` | An object, see the table below |
 | `children` | A string, number or array; with a single argument, a string / number / array is treated as `children` and an object as `attributes` |
 
@@ -63,6 +63,6 @@ Creates an element from CSS selector syntax.
 | `children` type | Result |
 |---|---|
 | String or number | Written to `innerHTML`; `img` and `source` get `src` instead; `temp` creates a text node |
-| Array | Appended in order; strings and numbers become text nodes, `Element` values are appended as is, anything else is skipped |
+| Array | Appended in order; strings and numbers become text nodes, any `Node` (element, text node, `DocumentFragment` and so on) is appended as is, anything else is skipped |
 
 String `children` are written with `innerHTML`, so never pass unescaped user input.

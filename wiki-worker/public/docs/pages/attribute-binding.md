@@ -40,7 +40,7 @@ The attribute value is first looked up as a data path; when nothing matches, the
 
 | Attribute | Written as |
 |---|---|
-| `:id`, `:src`, `:alt`, `:href` | Element property |
+| `:id`, `:src`, `:alt`, `:href` | `setAttribute`, on any element including `<div>` and custom elements (`<temp-svg :src>` is handled by [SVG Inlining](/svg-inline)) |
 | `:html` | `innerHTML`, see [Text Binding](/text-binding) |
 | `:` prefix and the name matches a CSS property (such as `:width`, `:color`) | Written to `style`, see [Style Binding](/style-binding) |
 | `:hide` | Sets `display: none` when truthy |
@@ -85,4 +85,4 @@ Once hidden, setting the value back to a falsy one does not remove `display: non
 
 ## Localized Attribute Values
 
-Any attribute whose value is `i18n.key` is replaced with the translation for the current locale, for example `placeholder="i18n.search"`. Attributes only support single-level keys, see [i18n](/i18n).
+Any attribute whose value is `i18n.key` is replaced with the translation for the current locale, for example `placeholder="i18n.search"`. When no locale is selected or the key is missing, the raw string `i18n.search` is kept. Attributes only support single-level keys; a nested key logs an `[Invalid]` error and keeps the raw string, see [i18n](/i18n).
