@@ -1,8 +1,3 @@
-> [!NOTE]
-> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成，英文版請參閱 [這裡](https://github.com/pardnchiu/QuickUI/blob/main/README.md)。
-
-***
-
 <p align="center">
 <strong>A ZERO-DEPENDENCY UI FRAMEWORK THAT RUNS WITHOUT A BUILD STEP</strong>
 </p>
@@ -29,7 +24,7 @@
 
 ## 功能特點
 
-> `npm i @pardnchiu/quickui` · [完整文件](https://github.com/pardnchiu/QuickUI/blob/main/doc/doc.zh.md)
+> `npm i @pardnchiu/quickui`
 
 - **零相依免建置** — 只用瀏覽器原生 API，一個 script 標籤即可在既有頁面上使用。
 - **宣告式 HTML 模板** — 資料插值、迴圈、條件分支、雙向綁定與事件綁定直接寫在 HTML 屬性上，模板即是頁面本身。
@@ -38,8 +33,6 @@
 - **內建圖片懶載入與 SVG 內嵌** — 使用 IntersectionObserver 延遲載入圖片，並在外部 SVG 進入視窗時將它內嵌為可上色的節點。
 
 ## 架構
-
-> [完整架構](https://github.com/pardnchiu/QuickUI/blob/main/doc/architecture.zh.md)
 
 ```mermaid
 graph TB
